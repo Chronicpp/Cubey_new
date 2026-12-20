@@ -3,8 +3,7 @@ from py_compile import main
 import pygame
 import os
 import sys
-from entities import Entity, Player
-from physics import update_physics
+from cubey_lib import * # debug: print the path of cubey_lib.py to ensure it's being imported correctly
 
 def get_path(relative_path: str) -> str:
     base_path = getattr(sys, "_MEIPASS", os.path.abspath("."))
@@ -36,13 +35,12 @@ pygame.display.set_caption("cubey")
 clock = pygame.time.Clock()
 crosshair_pos = pygame.Vector2(VIRTUAL_WIDTH // 2, VIRTUAL_HEIGHT // 2)  # set virtual pointer to center of screen
 set_pointer_lock(True)  # lock mouse to window
-crosshair_rect = pygame.Rect(0, 0, 5, 5)  # crosshair
+crosshair_rect = pygame.Rect(0, 0, 3, 3)  # crosshair
 
 # handle physics
 TICK_RATE = 240
 FIXED_DT = 1.0 / TICK_RATE
 accumulator = 0.0  # time accumulator, measures time since last tick
-
 
 
 # --Start--
@@ -75,7 +73,7 @@ while inGame:
     # physics & continuous movement at 240Hz
     while accumulator >= FIXED_DT:
         input_dx, input_dy = plr_one.get_input()
-        dx, dy =update_physics(plr_one, input_dx, input_dy, FIXED_DT, VIRTUAL_WIDTH, VIRTUAL_HEIGHT)
+        dx, dy = update_physics(plr_one, input_dx, input_dy, FIXED_DT, VIRTUAL_WIDTH, VIRTUAL_HEIGHT)
         update_crosshair(dx, dy) # update crosshair position based on player movement, so that it moves with the player
         accumulator -= FIXED_DT
 
