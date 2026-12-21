@@ -1,34 +1,46 @@
+from typing import override
 import pygame
+from cubey_lib2 import *
+
 
 class Entity:
-    def __init__(self, x, y, health, color, size):
+    
+    def __init__(self, x, y, health, color, sizex, sizey=None):
         #self.x = float(x) # precise physics pos 
         #self.y = float(y)
-        self.rect = pygame.FRect(x, y, size, size) # player has a rect obj, so that pygame can handle collider, hitbox, draw, etc.
+        if sizey is None:
+            sizey = sizex
+        self.rect = pygame.FRect(x, y, sizex, sizey if sizey is not None else sizex) # player has a rect obj, so that pygame can handle collider, hitbox, draw, etc.
         self.health = health
         self.color = color
 
     def draw(self, target_surface): #draw rect
         pygame.draw.rect(target_surface, self.color, self.rect)
 
-class Player(Entity):
-    def __init__(self, x, y, health, color, size, speed=200.0):
-        super().__init__(x, y, health, color, size)
-        self.speed = speed  # virtual speed (pixels / sec)
+    def should_remove(self):
+        return self.health <= 0
 
-    def get_input(self):
+
+class Player(Entity):
+    
+    def __init__(self, x, y, health, color, sizex, sizey=None, speed=200.0, keybinds=(pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d)):
+        super().__init__(x, y, health, color, sizex, sizey)
+        self.speed = speed  # virtual speed (pixels / sec)
+        self.keybinds = keybinds
+
+    def get_movement_input(self):
         # poll currently held keys
         keys = pygame.key.get_pressed()
         
         dx = 0.0
         dy = 0.0
-        if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+        if keys[self.keybinds[1]]: # left
             dx -= 1.0
-        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+        if keys[self.keybinds[3]]: # right
             dx += 1.0
-        if keys[pygame.K_w] or keys[pygame.K_UP]:
+        if keys[self.keybinds[0]]: # up
             dy -= 1.0
-        if keys[pygame.K_s] or keys[pygame.K_DOWN]:
+        if keys[self.keybinds[2]]: # down
             dy += 1.0
 
         # Normalize diagonal movement to prevent root 2 strafing
@@ -38,8 +50,43 @@ class Player(Entity):
 
         return dx, dy
 
+    def get_mouse_input(self):
+        # poll mouse buttons
+        m = pygame.mouse.get_pressed()
+        
+        if m[pygame.BUTTON_LEFT]:
+            pass
+        
+        return m  # returns a tuple of (left, middle, right) button states
+
     def draw(self, target_surface): #draw rect
         super().draw(target_surface)
+
+
+class Bullet(Entity):
+    
+    def __init__(self, x, y, color, sizex, sizey=None, speed=600.0):
+        super().__init__(x, y, 1, color, sizex, sizey)  # bullets have 1 health
+        self.speed = speed  # virtual speed (pixels / sec)
+
+    def upd_bullet(self, dir, dt):
+        # move bullet in the specified direction
+        self.rect.x += dir[0] * self.speed * dt
+        self.rect.y += dir[1] * self.speed * dt
+
+        for e in self.rect.collidelistall([e.rect for e in entities if e != self]):
+            entities[e].health -= 30  # bullet hits entity, reduce health
+            self.health = 0  # mark bullet for removal
+    
+    def draw(self, target_surface): #draw rect
+        super().draw(target_surface)
+
+    @override
+    def should_remove(self):
+        # remove bullet if it goes off-screen
+        return (self.rect.right < 0 or self.rect.left > VIRTUAL_WIDTH or
+                self.rect.bottom < 0 or self.rect.top > VIRTUAL_HEIGHT or self.health <= 0)
+
 
 def update_physics(entity, dx, dy, dt, w, h): # free-function to update the physics for entities
     old_x, old_y = entity.rect.x, entity.rect.y
@@ -56,3 +103,6 @@ def update_physics(entity, dx, dy, dt, w, h): # free-function to update the phys
     #entity.rect.y = round(entity.rect.y)
 
     return entity.rect.x - old_x, entity.rect.y - old_y  # return the delta movement of the entity
+
+# def kill_entity(entity):
+#     del entity
