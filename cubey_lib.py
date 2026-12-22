@@ -7,8 +7,8 @@ class Entity:
     def __init__(self, x, y, health, color, sizex, sizey=None):
         #self.x = float(x) # precise physics pos 
         #self.y = float(y)
-        if sizey is None:
-            sizey = sizex
+        # if sizey is None:
+        #     sizey = sizex
         self.rect = pygame.FRect(x, y, sizex, sizey if sizey is not None else sizex) # player has a rect obj, so that pygame can handle collider, hitbox, draw, etc.
         self.health = health
         self.color = color
@@ -16,9 +16,6 @@ class Entity:
 
     def draw(self, target_surface): #draw rect
         pygame.draw.rect(target_surface, self.color, self.rect)
-
-    def should_remove(self):
-        return self.health <= 0
 
     def on_hit_flash(self, fc=(255, 255, 255), t=200):
         self.color = fc
@@ -37,6 +34,7 @@ class Player(Entity):
         
         dx = 0.0
         dy = 0.0
+        
         if keys[self.keybinds[1]]: # left
             dx -= 1.0
         if keys[self.keybinds[3]]: # right
@@ -50,6 +48,9 @@ class Player(Entity):
         if dx != 0.0 and dy != 0.0:
             dx *= 0.7071
             dy *= 0.7071
+
+        # print(dx)
+        # print(dy)
 
         return dx, dy
 
@@ -74,30 +75,25 @@ class Bullet(Entity):
 
     def upd_bullet(self, dir, dt):
         # move bullet in the specified direction
+        if self.health <= 0:
+            return
+        
         self.rect.x += dir[0] * self.speed * dt
         self.rect.y += dir[1] * self.speed * dt
 
-        idx = self.rect.collidelist([e.rect for e in entities if e != self])
+        idx = self.rect.collidelist([e.rect for e in entities])
 
         if idx != -1:
             print("Detected hit")
             entities[idx].on_hit_flash(flash_color, 100) # maybe change to idx.rect
             entities[idx].health -= 30
-            #print(entities[idx].health)
             self.health = 0
-
-
-        # for e in self.rect.collidelistall([e.rect for e in entities if e != self]): # hit entities
-        #     entities[e].on_hit_flash(flash_color, 100)
-        #     entities[e].health -= 30  
-        #     print(entities[e].health)
-        #     self.health = 0  
 
     
     def draw(self, target_surface): #draw rect
         super().draw(target_surface)
 
-    @override
+    
     def should_remove(self):
         # remove bullet if it goes off-screen
         return (self.rect.right < 0 or self.rect.left > VIRTUAL_WIDTH or
@@ -123,14 +119,15 @@ def update_physics(entity, dx, dy, dt, w, h): # free-function to update the phys
 # def kill_entity(entity):
 #     del entity
 
-def update_crosshair(dx, dy):
-    crosshair_pos[0] += dx
-    crosshair_pos[1] += dy
+# def update_crosshair(dx, dy):
+#     global crosshair_pos
+#     crosshair_pos[0] += dx
+#     crosshair_pos[1] += dy
 
-    #clamp to screen bounds
-    crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
-    crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
-
+#     #clamp to screen bounds
+#     crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
+#     crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
+#     #print("update_crosshair called")
 
 def un_pause(target_surface, p):
     if p == True:  # pause the game

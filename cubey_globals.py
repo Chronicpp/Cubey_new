@@ -15,6 +15,9 @@ move_keys = (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d)
 entities = []
 bullets = []
 
+spawning_entities = bool()
+
+PLAYER_ADVANCED = pygame.event.custom_type()
 END_EFLASH_EVENT = pygame.event.custom_type()
 flash_color = (255, 255, 255)
 
