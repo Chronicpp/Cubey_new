@@ -1,7 +1,6 @@
 from typing import override
 import pygame
-from cubey_lib2 import *
-
+from cubey_globals import *
 
 class Entity:
     
@@ -13,6 +12,7 @@ class Entity:
         self.rect = pygame.FRect(x, y, sizex, sizey if sizey is not None else sizex) # player has a rect obj, so that pygame can handle collider, hitbox, draw, etc.
         self.health = health
         self.color = color
+        self.original_color = color
 
     def draw(self, target_surface): #draw rect
         pygame.draw.rect(target_surface, self.color, self.rect)
@@ -20,6 +20,9 @@ class Entity:
     def should_remove(self):
         return self.health <= 0
 
+    def on_hit_flash(self, fc=(255, 255, 255), t=200):
+        self.color = fc
+        pygame.time.set_timer(END_EFLASH_EVENT, t, loops=1)
 
 class Player(Entity):
     
@@ -74,9 +77,22 @@ class Bullet(Entity):
         self.rect.x += dir[0] * self.speed * dt
         self.rect.y += dir[1] * self.speed * dt
 
-        for e in self.rect.collidelistall([e.rect for e in entities if e != self]):
-            entities[e].health -= 30  # bullet hits entity, reduce health
-            self.health = 0  # mark bullet for removal
+        idx = self.rect.collidelist([e.rect for e in entities if e != self])
+
+        if idx != -1:
+            print("Detected hit")
+            entities[idx].on_hit_flash(flash_color, 100) # maybe change to idx.rect
+            entities[idx].health -= 30
+            #print(entities[idx].health)
+            self.health = 0
+
+
+        # for e in self.rect.collidelistall([e.rect for e in entities if e != self]): # hit entities
+        #     entities[e].on_hit_flash(flash_color, 100)
+        #     entities[e].health -= 30  
+        #     print(entities[e].health)
+        #     self.health = 0  
+
     
     def draw(self, target_surface): #draw rect
         super().draw(target_surface)
@@ -106,3 +122,18 @@ def update_physics(entity, dx, dy, dt, w, h): # free-function to update the phys
 
 # def kill_entity(entity):
 #     del entity
+
+def update_crosshair(dx, dy):
+    crosshair_pos[0] += dx
+    crosshair_pos[1] += dy
+
+    #clamp to screen bounds
+    crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
+    crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
+
+
+def un_pause(target_surface, p):
+    if p == True:  # pause the game
+        pass
+    else:  # unpause
+        pass
