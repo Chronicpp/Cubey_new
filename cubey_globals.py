@@ -31,8 +31,13 @@ mag_total = int()
 bullet_speed = float()
 weapon_damage = int()
 reload_time = int()
+allow_bullet = bool()
 
 inGame = bool
 
 ln_shoot_sfx = pygame.mixer.Sound("assets/lightning_shot.wav")
 rain_shoot_sfx = pygame.mixer.Sound("assets/rain_shot.wav")
+
+
+ln_reload_sfx = pygame.mixer.Sound("assets/ln_reload.wav")
+gun_cock_sfx = pygame.mixer.Sound("assets/gun_cock.wav")

@@ -148,12 +148,20 @@ def switch_weapon(type):
         g.mag_total = 1
         g.current_weapon = "lightning"
         g.weapon_damage = 100
-        g.reload_time = 300
+        g.reload_time = 600
 
     elif type == "rain":
         g.weapon_acc = 30
-        g.bullet_speed = 1000.0
+        g.bullet_speed = 700.0
         g.mag_total = 8
         g.current_weapon = "rain"
         g.weapon_damage = 30
-        g.reload_time = 2000
+        g.reload_time = 1600
+
+    # elif type == "wind":
+    #     g.weapon_acc = 65
+    #     g.bullet_speed = 500.0
+    #     g.mag_total = 30
+    #     g.current_weapon = "wind"
+    #     g.weapon_damage = 12
+    #     g.reload_time = 1850

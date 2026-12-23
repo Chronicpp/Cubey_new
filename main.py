@@ -124,6 +124,7 @@ inGame = True
 g.spawning_entities = False
 g.shot_bullets = 0
 reloading = False
+g.allow_bullet = True
 
 while inGame:
     frame_time = min(clock.tick() / 1000.0, 0.25)
@@ -139,7 +140,11 @@ while inGame:
             
             elif event.key == pygame.K_r and reloading == False and g.shot_bullets > 0:
                 pygame.time.set_timer(g.RELOAD, g.reload_time, loops=1)
+                g.allow_bullet = False
                 reloading = True
+                
+                if g.current_weapon == "lightning":
+                    g.ln_reload_sfx.play()
                 
         elif event.type == pygame.MOUSEMOTION:
 
@@ -153,7 +158,7 @@ while inGame:
             
             if g.pointer_locked:      
                 
-                if event.button == pygame.BUTTON_LEFT and reloading == False:
+                if event.button == pygame.BUTTON_LEFT and g.allow_bullet:
                     
                     if g.shot_bullets < g.mag_total: # shoot
                         
@@ -172,7 +177,7 @@ while inGame:
                             #     raise ValueError("Bullet direction vector is None after normalization.")
                             #     continue
 
-                            bullet = cl.Bullet(plr.rect.centerx, plr.rect.centery, (255, 255, 255), 3, 3)
+                            bullet = cl.Bullet(plr.rect.centerx, plr.rect.centery, (255, 255, 255), 3, 3, g.bullet_speed)
                             g.bullets.append((bullet, dir, "plr"))
                             #bullet.upd_bullet(dir, FIXED_DT)  # move bullet immediately to avoid spawning inside player
                     
@@ -180,6 +185,11 @@ while inGame:
                             g.ln_shoot_sfx.play()
                         elif g.current_weapon == "rain":
                             g.rain_shoot_sfx.play()
+
+                elif event.button == pygame.BUTTON_RIGHT and reloading == False and not g.allow_bullet:
+
+                    g.allow_bullet = True
+                    g.gun_cock_sfx.play()
             
             else:
                 set_pointer_lock(True)  # lock mouse to window
