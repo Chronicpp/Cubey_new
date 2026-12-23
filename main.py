@@ -133,9 +133,11 @@ while inGame:
     for event in pygame.event.get():
         
         if event.type == pygame.KEYDOWN:
+            
             if event.key == pygame.K_ESCAPE:
                 set_pointer_lock(False)  # unlock mouse from window   
-            elif event.key == pygame.K_r and reloading == False:
+            
+            elif event.key == pygame.K_r and reloading == False and g.shot_bullets > 0:
                 pygame.time.set_timer(g.RELOAD, g.reload_time, loops=1)
                 reloading = True
                 
