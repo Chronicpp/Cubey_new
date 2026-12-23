@@ -1,5 +1,6 @@
 import pygame
 
+pygame.mixer.init()
 
 VIRTUAL_WIDTH = 1920
 VIRTUAL_HEIGHT = 1080
@@ -17,8 +18,21 @@ bullets = []
 
 spawning_entities = bool()
 
+RELOAD = pygame.event.custom_type()
+shot_bullets = int
+
 PLAYER_ADVANCED = pygame.event.custom_type()
 END_EFLASH_EVENT = pygame.event.custom_type()
 flash_color = (255, 255, 255)
 
+current_weapon = str()
+weapon_acc = int
+mag_total = int()
+bullet_speed = float()
+weapon_damage = int()
+reload_time = int()
+
 inGame = bool
+
+ln_shoot_sfx = pygame.mixer.Sound("assets/lightning_shot.wav")
+rain_shoot_sfx = pygame.mixer.Sound("assets/rain_shot.wav")

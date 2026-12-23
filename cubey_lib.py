@@ -1,6 +1,5 @@
-from typing import override
 import pygame
-from cubey_globals import *
+import cubey_globals as g
 
 class Entity:
     
@@ -19,7 +18,7 @@ class Entity:
 
     def on_hit_flash(self, fc=(255, 255, 255), t=200):
         self.color = fc
-        pygame.time.set_timer(END_EFLASH_EVENT, t, loops=1)
+        pygame.time.set_timer(g.END_EFLASH_EVENT, t, loops=1)
 
 class Player(Entity):
     
@@ -81,12 +80,12 @@ class Bullet(Entity):
         self.rect.x += dir[0] * self.speed * dt
         self.rect.y += dir[1] * self.speed * dt
 
-        idx = self.rect.collidelist([e.rect for e in entities])
+        idx = self.rect.collidelist([e.rect for e in g.entities])
 
         if idx != -1:
-            print("Detected hit")
-            entities[idx].on_hit_flash(flash_color, 100) # maybe change to idx.rect
-            entities[idx].health -= 30
+            #print("Detected hit")
+            g.entities[idx].on_hit_flash(g.flash_color, 100) # maybe change to idx.rect
+            g.entities[idx].health -= g.weapon_damage
             self.health = 0
 
     
@@ -96,8 +95,14 @@ class Bullet(Entity):
     
     def should_remove(self):
         # remove bullet if it goes off-screen
-        return (self.rect.right < 0 or self.rect.left > VIRTUAL_WIDTH or
-                self.rect.bottom < 0 or self.rect.top > VIRTUAL_HEIGHT or self.health <= 0)
+        return (self.rect.right < 0 or self.rect.left > g.VIRTUAL_WIDTH or
+                self.rect.bottom < 0 or self.rect.top > g.VIRTUAL_HEIGHT or self.health <= 0)
+
+# class Weapon:
+#     def __init__(self, a, s, m):
+#         self.accuracy = a
+#         self.speed = s
+#         self.mag_s = m
 
 
 def update_physics(entity, dx, dy, dt, w, h): # free-function to update the physics for entities
@@ -119,18 +124,36 @@ def update_physics(entity, dx, dy, dt, w, h): # free-function to update the phys
 # def kill_entity(entity):
 #     del entity
 
-# def update_crosshair(dx, dy):
-#     global crosshair_pos
-#     crosshair_pos[0] += dx
-#     crosshair_pos[1] += dy
+def update_crosshair(dx, dy):
+    g.crosshair_pos[0] += dx
+    g.crosshair_pos[1] += dy
 
-#     #clamp to screen bounds
-#     crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
-#     crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
-#     #print("update_crosshair called")
+    #clamp to screen bounds
+    g.crosshair_pos[0] = max(0, min(g.crosshair_pos[0], g.VIRTUAL_WIDTH))
+    g.crosshair_pos[1] = max(0, min(g.crosshair_pos[1], g.VIRTUAL_HEIGHT))
+    #print("update_crosshair called")
 
-def un_pause(target_surface, p):
-    if p == True:  # pause the game
-        pass
-    else:  # unpause
-        pass
+# def un_pause(target_surface, p):
+#     if p == True:  # pause the game
+#         pass
+#     else:  # unpause
+#         pass
+
+def switch_weapon(type):    
+    #print("switch weapon called")
+    
+    if type == "lightning":
+        g.weapon_acc = 2
+        g.bullet_speed = 1000.0
+        g.mag_total = 1
+        g.current_weapon = "lightning"
+        g.weapon_damage = 100
+        g.reload_time = 300
+
+    elif type == "rain":
+        g.weapon_acc = 30
+        g.bullet_speed = 1000.0
+        g.mag_total = 8
+        g.current_weapon = "rain"
+        g.weapon_damage = 30
+        g.reload_time = 2000

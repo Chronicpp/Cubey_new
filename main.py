@@ -1,7 +1,8 @@
 from py_compile import main
 import pygame
-from cubey_lib import * # watch out for circular imports
-from cubey_globals import *
+import cubey_lib as cl
+import cubey_globals as g
+from random import random, randint
 
 import os
 import sys
@@ -16,10 +17,9 @@ def set_pointer_lock(l):
     pygame.mouse.set_visible(not l)
 
     if l:
-        global crosshair_pos; crosshair_pos = pygame.Vector2(VIRTUAL_WIDTH // 2, VIRTUAL_HEIGHT // 2)
+        g.crosshair_pos = pygame.Vector2(g.VIRTUAL_WIDTH // 2, g.VIRTUAL_HEIGHT // 2)
 
-    global pointer_locked
-    pointer_locked = l
+    g.pointer_locked = l
 
 
 
@@ -27,32 +27,79 @@ def set_pointer_lock(l):
 
 # setup pygame window
 pygame.init()
-surface = pygame.display.set_mode((VIRTUAL_WIDTH, VIRTUAL_HEIGHT), pygame.RESIZABLE | pygame.SCALED)
+surface = pygame.display.set_mode((g.VIRTUAL_WIDTH, g.VIRTUAL_HEIGHT), pygame.RESIZABLE | pygame.SCALED)
 pygame.display.set_caption("cubey")
 clock = pygame.time.Clock()
-font = pygame.font.SysFont(None, 52)
-
+font32 = pygame.font.SysFont(None, 52)
+font24 = pygame.font.SysFont(None, 24)
 
 
 #menu
 inGame = False
-play_button = pygame.Rect(0, 0, VIRTUAL_WIDTH // 5, VIRTUAL_HEIGHT // 6)
-play_button.centerx = VIRTUAL_WIDTH // 2
-play_button.centery = VIRTUAL_HEIGHT // 2
+# current_weapon = "rain"
+# weapon_acc = 25
+# shot_bullets = 0
+# mag_total = 8
+# bullet_speed = 600.0
+cl.switch_weapon("rain")
+#print(g.current_weapon)
+#print(g.weapon_acc, g.bullet_speed, g.mag_total, g.current_weapon)
+
+play_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6)
+play_button.centerx = g.VIRTUAL_WIDTH // 2
+play_button.centery = g.VIRTUAL_HEIGHT * 2 //3
+
+swap_gun_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6)
+swap_gun_button.centerx = g.VIRTUAL_WIDTH // 2
+swap_gun_button.centery = g.VIRTUAL_HEIGHT * 1 // 3
+
+surface.fill((0, 0, 0))
+
 pygame.draw.rect(surface, (70, 70, 80), play_button)
-start_txt = font.render("Start", True, (225, 225, 225))
+pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
+
+start_txt = font32.render("Start", True, (225, 225, 225))
 start_text_rect = start_txt.get_rect(center=play_button.center)
+
+gun_txt = font24.render("Weapon: Rain", True, (225, 225, 225))
+gun_txt_rect = gun_txt.get_rect(center=swap_gun_button.center)
+
 surface.blit(start_txt, start_text_rect)
+surface.blit(gun_txt, gun_txt_rect)
 
 while not inGame:
+    
     mouse_pos = pygame.mouse.get_pos()
 
     for event in pygame.event.get():
+        
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and play_button.collidepoint(mouse_pos):
             inGame = True
+        
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and swap_gun_button.collidepoint(mouse_pos):
+            
+            if g.current_weapon == "rain":
+                cl.switch_weapon("lightning")
+                gun_txt = font24.render("Weapon: Lightning", True, (225, 225, 225))
+
+            elif g.current_weapon == "lightning":
+                cl.switch_weapon("rain")
+                gun_txt = font24.render("Weapon: Rain", True, (225, 225, 225))
+
+            surface.fill((0, 0, 0))
+
+            gun_txt_rect = gun_txt.get_rect(center=swap_gun_button.center)
+
+            pygame.draw.rect(surface, (70, 70, 80), play_button)
+            pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
+
+            surface.blit(start_txt, start_text_rect)
+            surface.blit(gun_txt, gun_txt_rect)
+        
         elif event.type == pygame.QUIT:
             pygame.quit()
-    
+            raise SystemExit
+
     #pygame.draw.rect(surface, (70, 70, 80), play_button)
     pygame.display.flip()
 
@@ -60,72 +107,96 @@ while not inGame:
 
 # ENTER THE GAME
 # crosshair
-crosshair_pos = pygame.Vector2(VIRTUAL_WIDTH // 2.0, VIRTUAL_HEIGHT // 2.0)  # set virtual pointer to center of screen
+g.crosshair_pos = pygame.Vector2(g.VIRTUAL_WIDTH // 2.0, g.VIRTUAL_HEIGHT // 2.0)  # set virtual pointer to center of screen
 set_pointer_lock(True)  # lock mouse to window
 crosshair_rect = pygame.FRect(0, 0, 3, 3)  # crosshair
 
 #entities
-plr = Player(100, 100, 100, (0, 255, 0), 50)
-# enemy_one = Entity(VIRTUAL_WIDTH * 2 // 3, VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80)
-# enemy_two = Entity(VIRTUAL_WIDTH * 2 // 3 + 80, VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60)
-# enemy_three = Entity(VIRTUAL_WIDTH * 1 // 3, VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100)
-entities.append(Entity(VIRTUAL_WIDTH * 2 // 3, VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80))
-entities.append(Entity(VIRTUAL_WIDTH * 2 // 3 + 80, VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60))
-entities.append(Entity(VIRTUAL_WIDTH * 1 // 3, VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100))
+plr = cl.Player(100, 100, 100, (0, 255, 0), 50)
+# enemy_one = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3, g.VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80)
+# enemy_two = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3 + 80, g.VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60)
+# enemy_three = cl.Entity(g.VIRTUAL_WIDTH * 1 // 3, g.VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100)
+g.entities.append(cl.Entity(g.VIRTUAL_WIDTH * 2 // 3, g.VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80))
+g.entities.append(cl.Entity(g.VIRTUAL_WIDTH * 2 // 3 + 80, g.VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60))
+g.entities.append(cl.Entity(g.VIRTUAL_WIDTH * 1 // 3, g.VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100))
 
 inGame = True
-spawning_entities = False
+g.spawning_entities = False
+g.shot_bullets = 0
+reloading = False
 
 while inGame:
     frame_time = min(clock.tick() / 1000.0, 0.25)
-    accumulator += frame_time
+    g.accumulator += frame_time
 
     # event loop is currently empty, but may be used for switching weapons, reloads, etc.
     for event in pygame.event.get():
         
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
-                set_pointer_lock(False)  # unlock mouse from window    
+                set_pointer_lock(False)  # unlock mouse from window   
+            elif event.key == pygame.K_r and reloading == False:
+                pygame.time.set_timer(g.RELOAD, g.reload_time, loops=1)
+                reloading = True
                 
         elif event.type == pygame.MOUSEMOTION:
-            # move virtual pointer based on OS pointer movement
-            crosshair_pos[0] += event.rel[0]
-            crosshair_pos[1] += event.rel[1]
+
+            g.crosshair_pos[0] += event.rel[0]
+            g.crosshair_pos[1] += event.rel[1]
 
             # crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
             # crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
         
         elif event.type == pygame.MOUSEBUTTONDOWN:
             
-            if pointer_locked:
-                if event.button == pygame.BUTTON_LEFT: # shoot
-                    dir = pygame.Vector2(crosshair_pos[0] - plr.rect.centerx, crosshair_pos[1] - plr.rect.centery)
+            if g.pointer_locked:      
+                
+                if event.button == pygame.BUTTON_LEFT and reloading == False:
                     
-                    if dir.length(): # if the crosshair is exactly in the center of the player, no dir so don't fire
-                        dir.normalize_ip() # normalize in place
+                    if g.shot_bullets < g.mag_total: # shoot
                         
-                        # if dir == None:
-                        #     raise ValueError("Bullet direction vector is None after normalization.")
-                        #     continue
+                        g.shot_bullets += 1 
+                        
+                        if randint(0, 1):
+                            dir = pygame.Vector2(g.crosshair_pos[0] - plr.rect.centerx + g.weapon_acc * random(), g.crosshair_pos[1] - plr.rect.centery + g.weapon_acc * random())
+                        else:
+                            dir = pygame.Vector2(g.crosshair_pos[0] - plr.rect.centerx - g.weapon_acc * random(), g.crosshair_pos[1] - plr.rect.centery - g.weapon_acc * random())
+                    
+                        
+                        if dir.length(): # if the crosshair is exactly in the center of the player, no dir so don't fire
+                            dir.normalize_ip() # normalize in place
+                            
+                            # if dir == None:
+                            #     raise ValueError("Bullet direction vector is None after normalization.")
+                            #     continue
 
-                        bullet = Bullet(plr.rect.centerx, plr.rect.centery, (255, 255, 255), 3, 3)
-                        bullets.append((bullet, dir, "plr"))
-                        #bullet.upd_bullet(dir, FIXED_DT)  # move bullet immediately to avoid spawning inside player
+                            bullet = cl.Bullet(plr.rect.centerx, plr.rect.centery, (255, 255, 255), 3, 3)
+                            g.bullets.append((bullet, dir, "plr"))
+                            #bullet.upd_bullet(dir, FIXED_DT)  # move bullet immediately to avoid spawning inside player
+                    
+                        if g.current_weapon == "lightning":
+                            g.ln_shoot_sfx.play()
+                        elif g.current_weapon == "rain":
+                            g.rain_shoot_sfx.play()
             
             else:
                 set_pointer_lock(True)  # lock mouse to window
 
-        elif event.type == END_EFLASH_EVENT:
-            for e in entities:
+        elif event.type == g.END_EFLASH_EVENT:
+            for e in g.entities:
                 if e.health <= 0:
                     continue  # Skip dead entities
                 e.color = e.original_color  # Restore original color after flash
 
-        elif event.type == PLAYER_ADVANCED:
-            entities.append(Entity(VIRTUAL_WIDTH * 2 // 3, VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80))
-            entities.append(Entity(VIRTUAL_WIDTH * 2 // 3 + 80, VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60))
-            entities.append(Entity(VIRTUAL_WIDTH * 1 // 3, VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100))
-            spawning_entities = False
+        elif event.type == g.RELOAD:
+            g.shot_bullets = 0
+            reloading = False
+        
+        elif event.type == g.PLAYER_ADVANCED:
+            g.entities.append(cl.Entity(g.VIRTUAL_WIDTH * 2 // 3, g.VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80))
+            g.entities.append(cl.Entity(g.VIRTUAL_WIDTH * 2 // 3 + 80, g.VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60))
+            g.entities.append(cl.Entity(g.VIRTUAL_WIDTH * 1 // 3, g.VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100))
+            g.spawning_entities = False
             #print("PLAYER_ADVANCED event caught")
         
         elif event.type == pygame.QUIT:
@@ -135,33 +206,27 @@ while inGame:
     #print(f"plr pos: ({plr.rect.x}, {plr.rect.y}) | keybinds: {plr.keybinds}")
 
     # physics & continuous movement at 240Hz
-    while accumulator >= FIXED_DT:
+    while g.accumulator >= g.FIXED_DT:
         
         input_dx, input_dy = plr.get_movement_input()
 
         #print(input_dx, input_dy)
 
-        dx, dy = update_physics(plr, input_dx, input_dy, FIXED_DT, VIRTUAL_WIDTH, VIRTUAL_HEIGHT)
+        dx, dy = cl.update_physics(plr, input_dx, input_dy, g.FIXED_DT, g.VIRTUAL_WIDTH, g.VIRTUAL_HEIGHT)
         
-        for b in bullets:
+        for b in g.bullets:
             #print("Called upd_bullet")
-            b[0].upd_bullet(b[1], FIXED_DT)  # update bullet position
+            b[0].upd_bullet(b[1], g.FIXED_DT)  # update bullet position
 
         #print(dx, dy)
         
-        crosshair_pos[0] += dx
-        crosshair_pos[1] += dy
-
-        crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
-        crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
         
-        #update_crosshair(dx, dy) # update crosshair position based on player movement, so that it moves with the player
+        
+        cl.update_crosshair(dx, dy) # update crosshair position based on player movement, so that it moves with the player
 
         #print(dx + dy)
         
-        accumulator -= FIXED_DT
-
-
+        g.accumulator -= g.FIXED_DT
 
 
     # render--first drawn, lower layer
@@ -177,23 +242,25 @@ while inGame:
     #         #print("health less than or equal to zero condition returned True")
     #         entities.remove(e)
 
-    if entities:
-        for i in range(len(entities) - 1, -1, -1):
-            if entities[i].health <= 0:
-                del entities[i]
-    elif spawning_entities == False:
-        pygame.time.set_timer(PLAYER_ADVANCED, 1000, loops=1)
-        spawning_entities = True
+    if g.entities:
+        for i in range(len(g.entities) - 1, -1, -1):
+            if g.entities[i].health <= 0:
+                del g.entities[i]
     
-    bullets = [x for x in bullets if not x[0].should_remove()]
+    elif g.spawning_entities == False:
+        pygame.time.set_timer(g.PLAYER_ADVANCED, 1000, loops=1)
+        g.spawning_entities = True
+
     
-    for e in entities:
+    g.bullets = [x for x in g.bullets if not x[0].should_remove()]
+    
+    for e in g.entities:
         e.draw(surface)
     
-    for o in bullets:
+    for o in g.bullets:
         o[0].draw(surface)
 
-    crosshair_rect.center = crosshair_pos
+    crosshair_rect.center = g.crosshair_pos
     pygame.draw.rect(surface, (255, 255, 255), crosshair_rect)
     
     #print(crosshair_pos, crosshair_rect.x, crosshair_rect.y)
