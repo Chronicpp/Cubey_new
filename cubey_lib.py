@@ -1,5 +1,6 @@
 import pygame
 import cubey_globals as g
+from random import randint#, random, uniform
 
 class Entity:
     
@@ -143,15 +144,15 @@ def switch_weapon(type):
     #print("switch weapon called")
     
     if type == "lightning":
-        g.weapon_acc = 2
+        g.weapon_acc = 1
         g.bullet_speed = 1000.0
         g.mag_total = 1
         g.current_weapon = "lightning"
         g.weapon_damage = 100
-        g.reload_time = 600
+        g.reload_time = 800
 
     elif type == "rain":
-        g.weapon_acc = 30
+        g.weapon_acc = 5
         g.bullet_speed = 700.0
         g.mag_total = 8
         g.current_weapon = "rain"
@@ -159,9 +160,35 @@ def switch_weapon(type):
         g.reload_time = 1600
 
     # elif type == "wind":
-    #     g.weapon_acc = 65
+    #     g.weapon_acc = 20
     #     g.bullet_speed = 500.0
     #     g.mag_total = 30
     #     g.current_weapon = "wind"
     #     g.weapon_damage = 12
     #     g.reload_time = 1850
+
+def spawn_entity(type, avoids):
+
+    posx = float(randint(30, g.VIRTUAL_WIDTH - 30)) 
+    posy = float(randint(30, g.VIRTUAL_HEIGHT - 30)) 
+
+    for a in avoids:
+        
+        if a.rect.centerx - posx < 30 and a.rect.centery - posy < 30:
+            
+            pygame.time.set_timer(g.SPAWN_ENEMIES, 1, loops=1)
+            
+            print("Detected invalid spawning position")
+            print(a.rect.centerx, posx, a.rect.centery, posy)
+            
+            return 
+
+    
+    if type == 0:
+        g.entities.append(Entity(posx, posy, 59, (255, 0, 255), 60))
+
+    elif type == 1:
+        g.entities.append(Entity(posx, posy, 89, (255, 0, 0), 80))
+
+    elif type == 2:
+        g.entities.append(Entity(posx, posy, 119, (255, 255, 0), 100))
