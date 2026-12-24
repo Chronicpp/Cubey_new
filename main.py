@@ -116,16 +116,19 @@ crosshair_rect = pygame.FRect(0, 0, 3, 3)  # crosshair
 
 #entities
 plr = cl.Player(100, 100, 100, (0, 255, 0), 50)
+g.players.append(plr)
 # enemy_one = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3, g.VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80)
 # enemy_two = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3 + 80, g.VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60)
 # enemy_three = cl.Entity(g.VIRTUAL_WIDTH * 1 // 3, g.VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100)
 cl.spawn_entity(randint(0,2), [plr] + g.entities)
 
 inGame = True
-g.spawning_entities = False
+#g.spawning_entities = False
 g.shot_bullets = 0
 reloading = False
 g.allow_bullet = True
+pygame.time.set_timer(g.SPAWN_ENEMIES, 1000, loops=1)
+hud_font = pygame.font.Font(None, 16)
 
 while inGame:
     frame_time = min(clock.tick() / 1000.0, 0.25)
@@ -145,9 +148,9 @@ while inGame:
                 reloading = True
                 
                 if g.current_weapon == "lightning":
-                    g.ln_reload_sfx.play()
+                    g.reload_audio_channel.play(g.ln_reload_sfx)
                 elif g.current_weapon == "rain":
-                    g.rain_reload_sfx.play()
+                    g.reload_audio_channel.play(g.rain_reload_sfx)
                 
         elif event.type == pygame.MOUSEMOTION:
 
@@ -179,8 +182,8 @@ while inGame:
                             #     continue
                             bullet_dir = dir.rotate(spread_angle)
 
-                            bullet = cl.Bullet(plr.rect.centerx, plr.rect.centery, (255, 255, 255), 3, 3, g.bullet_speed)
-                            g.bullets.append((bullet, bullet_dir, "plr"))
+                            bullet = cl.Bullet(plr.rect.centerx, plr.rect.centery, (255, 255, 255), 3, g.entities, g.weapon_damage, speed=g.bullet_speed)
+                            g.bullets.append((bullet, bullet_dir))
                             #bullet.upd_bullet(dir, FIXED_DT)  # move bullet immediately to avoid spawning inside player
                     
                         if g.current_weapon == "lightning":
@@ -201,6 +204,13 @@ while inGame:
                 if e.health <= 0:
                     continue  # Skip dead entities
                 e.color = e.original_color  # Restore original color after flash
+            for p in g.players:
+                p.color = p.original_color
+
+        elif event.type == g.ENTITY_SHOOT:
+            for e in g.entities:
+                for p in g.players:
+                    e.shoot(p)
 
         elif event.type == g.RELOAD:
             g.shot_bullets = 0
@@ -208,10 +218,11 @@ while inGame:
 
             if g.current_weapon != "lightning":
                 g.allow_bullet = True
-        
+
         elif event.type == g.SPAWN_ENEMIES:
             cl.spawn_entity(randint(0,2), [plr] + g.entities)
-            g.spawning_entities = False
+            #g.spawning_entities = False
+            continue
             #print("PLAYER_ADVANCED event caught")
         
         elif event.type == pygame.QUIT:
@@ -261,10 +272,14 @@ while inGame:
         for i in range(len(g.entities) - 1, -1, -1):
             if g.entities[i].health <= 0:
                 del g.entities[i]
+
+    if plr.health <= 0:
+        inGame = False
+        print("You died.")
     
-    elif g.spawning_entities == False:
-        pygame.time.set_timer(g.SPAWN_ENEMIES, 1000, loops=1)
-        g.spawning_entities = True
+    # elif g.spawning_entities == False:
+    #     pygame.time.set_timer(g.SPAWN_ENEMIES, 1000, loops=1)
+    #     g.spawning_entities = True
 
     
     g.bullets = [x for x in g.bullets if not x[0].should_remove()]
@@ -274,6 +289,8 @@ while inGame:
     
     for o in g.bullets:
         o[0].draw(surface)
+
+    cl.draw_ammo_hud(surface, reloading, hud_font)
 
     crosshair_rect.center = g.crosshair_pos
     pygame.draw.rect(surface, (255, 255, 255), crosshair_rect)

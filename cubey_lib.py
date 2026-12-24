@@ -1,14 +1,17 @@
 import pygame
 import cubey_globals as g
-from random import randint#, random, uniform
+from random import randint, uniform#, random
+from typing import override
 
 class Entity:
-    
-    def __init__(self, x, y, health, color, sizex, sizey=None):
+
+    # constructor
+    def __init__(self, x: float, y: float, health, color, sizex: float, sizey=None):
         #self.x = float(x) # precise physics pos 
         #self.y = float(y)
         # if sizey is None:
         #     sizey = sizex
+        #print(f"sizey is:", sizey)
         self.rect = pygame.FRect(x, y, sizex, sizey if sizey is not None else sizex) # player has a rect obj, so that pygame can handle collider, hitbox, draw, etc.
         self.health = health
         self.color = color
@@ -20,6 +23,23 @@ class Entity:
     def on_hit_flash(self, fc=(255, 255, 255), t=200):
         self.color = fc
         pygame.time.set_timer(g.END_EFLASH_EVENT, t, loops=1)
+
+    def shoot(self, target):
+        
+        dir = pygame.Vector2(target.rect.centerx - self.rect.centerx, target.rect.centery - self.rect.centery) 
+
+        if dir.length():
+        
+            spread_angle = uniform(-5, 5)
+
+            dir.normalize_ip()
+
+            bullet_dir = dir.rotate(spread_angle)
+
+            bullet = Bullet(self.rect.centerx, self.rect.centery, (255, 0, 0), 3, g.players, 15, speed=600.0, )
+
+            g.bullets.append((bullet, bullet_dir))
+
 
 class Player(Entity):
     
@@ -66,12 +86,18 @@ class Player(Entity):
     def draw(self, target_surface): #draw rect
         super().draw(target_surface)
 
+    @override
+    def shoot():
+        pass
+
 
 class Bullet(Entity):
     
-    def __init__(self, x, y, color, sizex, sizey=None, speed=600.0):
+    def __init__(self, x, y, color, sizex, targets, dmg, sizey=None, speed=600.0):
         super().__init__(x, y, 1, color, sizex, sizey)  # bullets have 1 health
         self.speed = speed  # virtual speed (pixels / sec)
+        self.targets = targets
+        self.dmg = dmg
 
     def upd_bullet(self, dir, dt):
         # move bullet in the specified direction
@@ -80,27 +106,37 @@ class Bullet(Entity):
         
         self.rect.x += dir[0] * self.speed * dt
         self.rect.y += dir[1] * self.speed * dt
-
-        idx = self.rect.collidelist([e.rect for e in g.entities])
+        
+        idx = self.rect.collidelist([e.rect for e in self.targets])
 
         if idx != -1:
             #print("Detected hit")
-            g.entities[idx].on_hit_flash(g.flash_color, 100) # maybe change to idx.rect
-            g.entities[idx].health -= g.weapon_damage
+            self.targets[idx].on_hit_flash(g.flash_color, 100) # maybe change to idx.rect
+            self.targets[idx].health -= g.weapon_damage
             self.health = 0
 
     
     def draw(self, target_surface): #draw rect
         super().draw(target_surface)
 
+
+    @override
+    def shoot():
+        pass
+
+    @override
+    def on_hit_flash():
+        pass
     
     def should_remove(self):
         # remove bullet if it goes off-screen
         return (self.rect.right < 0 or self.rect.left > g.VIRTUAL_WIDTH or
                 self.rect.bottom < 0 or self.rect.top > g.VIRTUAL_HEIGHT or self.health <= 0)
 
+
+
 # class Weapon:
-#     def __init__(self, a, s, m):
+#     def __init__(self, a, s, m):W
 #         self.accuracy = a
 #         self.speed = s
 #         self.mag_s = m
@@ -145,18 +181,18 @@ def switch_weapon(type):
     
     if type == "lightning":
         g.weapon_acc = 1
-        g.bullet_speed = 1000.0
+        g.bullet_speed = 1200.0
         g.mag_total = 1
         g.current_weapon = "lightning"
         g.weapon_damage = 100
-        g.reload_time = 800
+        g.reload_time = 600
 
     elif type == "rain":
-        g.weapon_acc = 5
-        g.bullet_speed = 700.0
-        g.mag_total = 8
+        g.weapon_acc = 4
+        g.bullet_speed = 750.0
+        g.mag_total = 12
         g.current_weapon = "rain"
-        g.weapon_damage = 30
+        g.weapon_damage = 35
         g.reload_time = 1600
 
     # elif type == "wind":
@@ -167,28 +203,56 @@ def switch_weapon(type):
     #     g.weapon_damage = 12
     #     g.reload_time = 1850
 
-def spawn_entity(type, avoids):
+
+def spawn_entity(e_type, avoids):
 
     posx = float(randint(30, g.VIRTUAL_WIDTH - 30)) 
     posy = float(randint(30, g.VIRTUAL_HEIGHT - 30)) 
 
-    for a in avoids:
-        
-        if a.rect.centerx - posx < 30 and a.rect.centery - posy < 30:
-            
-            pygame.time.set_timer(g.SPAWN_ENEMIES, 1, loops=1)
-            
-            print("Detected invalid spawning position")
-            print(a.rect.centerx, posx, a.rect.centery, posy)
-            
-            return 
+    spawn_rect = pygame.Rect(posx, posy, 1, 1).inflate(200, 200) # 100px buffer on all sides
 
+    if spawn_rect.collidelist([a.rect for a in avoids]) != -1:
+        pygame.time.set_timer(g.SPAWN_ENEMIES, 10, loops=1)
+        #print("Detected invalid spawning position")
+        return
+
+    pygame.time.set_timer(g.SPAWN_ENEMIES, g.spawn_time, loops=1)
     
-    if type == 0:
+    if e_type == 0:
         g.entities.append(Entity(posx, posy, 59, (255, 0, 255), 60))
 
-    elif type == 1:
+    elif e_type == 1:
         g.entities.append(Entity(posx, posy, 89, (255, 0, 0), 80))
 
-    elif type == 2:
+    elif e_type == 2:
         g.entities.append(Entity(posx, posy, 119, (255, 255, 0), 100))
+        
+    pygame.time.set_timer(g.ENTITY_SHOOT, 1000, loops=1)
+
+
+def draw_ammo_hud(surface, is_r, font):
+    
+    if not is_r:
+        
+        if g.mag_total > g.shot_bullets:
+            text_str = f"AMMO: {g.mag_total - g.shot_bullets} / {g.mag_total}"
+            color = (255, 255, 255) 
+        
+        else:
+            text_str = f"AMMO: 0 / {g.mag_total}"
+            color = (255, 0, 0)
+    
+    else:
+        text_str = "RELOADING..."
+        color = (255, 200, 0)  
+
+    text_surface = font.render(text_str, True, color)
+
+    text_rect = text_surface.get_rect(bottomleft=(20, g.VIRTUAL_HEIGHT - 20))
+    
+    bg_rect = text_rect.inflate(24, 15)
+    bg_surface = pygame.Surface(bg_rect.size, pygame.SRCALPHA)
+    bg_surface.fill((0, 0, 0, 150))  
+    
+    surface.blit(bg_surface, bg_rect)
+    surface.blit(text_surface, text_rect)
