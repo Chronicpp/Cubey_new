@@ -36,7 +36,7 @@ class Entity:
 
             bullet_dir = dir.rotate(spread_angle)
 
-            bullet = Bullet(self.rect.centerx, self.rect.centery, (255, 0, 0), 3, g.players, 15, speed=600.0, )
+            bullet = Bullet(self.rect.centerx, self.rect.centery, (255, 255, 255), 3, g.players, 15, speed=600.0, )
 
             g.bullets.append((bullet, bullet_dir))
 
@@ -112,7 +112,13 @@ class Bullet(Entity):
         if idx != -1:
             #print("Detected hit")
             self.targets[idx].on_hit_flash(g.flash_color, 100) # maybe change to idx.rect
-            self.targets[idx].health -= g.weapon_damage
+            
+            if type(self.targets[idx]) is not Player: # player hits entity
+                self.targets[idx].health -= g.weapon_damage
+            
+            else: # entity hits player
+                self.targets[idx].health -= 15
+            
             self.health = 0
 
     
@@ -185,14 +191,14 @@ def switch_weapon(type):
         g.mag_total = 1
         g.current_weapon = "lightning"
         g.weapon_damage = 100
-        g.reload_time = 600
+        g.reload_time = 750
 
     elif type == "rain":
         g.weapon_acc = 4
-        g.bullet_speed = 750.0
-        g.mag_total = 12
+        g.bullet_speed = 800.0
+        g.mag_total = 15
         g.current_weapon = "rain"
-        g.weapon_damage = 35
+        g.weapon_damage = 38
         g.reload_time = 1600
 
     # elif type == "wind":
@@ -209,7 +215,7 @@ def spawn_entity(e_type, avoids):
     posx = float(randint(30, g.VIRTUAL_WIDTH - 30)) 
     posy = float(randint(30, g.VIRTUAL_HEIGHT - 30)) 
 
-    spawn_rect = pygame.Rect(posx, posy, 1, 1).inflate(200, 200) # 100px buffer on all sides
+    spawn_rect = pygame.Rect(posx, posy, 1, 1).inflate(300, 300) # 100px buffer on all sides
 
     if spawn_rect.collidelist([a.rect for a in avoids]) != -1:
         pygame.time.set_timer(g.SPAWN_ENEMIES, 10, loops=1)
@@ -227,8 +233,7 @@ def spawn_entity(e_type, avoids):
     elif e_type == 2:
         g.entities.append(Entity(posx, posy, 119, (255, 255, 0), 100))
         
-    pygame.time.set_timer(g.ENTITY_SHOOT, 1000, loops=1)
-
+    
 
 def draw_ammo_hud(surface, is_r, font):
     
@@ -249,6 +254,33 @@ def draw_ammo_hud(surface, is_r, font):
     text_surface = font.render(text_str, True, color)
 
     text_rect = text_surface.get_rect(bottomleft=(20, g.VIRTUAL_HEIGHT - 20))
+    
+    bg_rect = text_rect.inflate(24, 15)
+    bg_surface = pygame.Surface(bg_rect.size, pygame.SRCALPHA)
+    bg_surface.fill((0, 0, 0, 150))  
+    
+    surface.blit(bg_surface, bg_rect)
+    surface.blit(text_surface, text_rect)
+
+
+def draw_health_hud(surface, font, plr):
+
+    health = plr.health
+
+    text_str = f"HP: {health} / 100"
+
+    if health > 70:
+        color = (0, 255, 0)
+
+    elif health > 35:
+        color = (255, 200, 0)
+
+    else:
+        color = (255, 0, 0)
+
+    text_surface = font.render(text_str, True, color)
+
+    text_rect = text_surface.get_rect(bottomright=(g.VIRTUAL_WIDTH - 20, g.VIRTUAL_HEIGHT - 20))
     
     bg_rect = text_rect.inflate(24, 15)
     bg_surface = pygame.Surface(bg_rect.size, pygame.SRCALPHA)

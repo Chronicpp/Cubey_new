@@ -121,6 +121,7 @@ g.players.append(plr)
 # enemy_two = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3 + 80, g.VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60)
 # enemy_three = cl.Entity(g.VIRTUAL_WIDTH * 1 // 3, g.VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100)
 cl.spawn_entity(randint(0,2), [plr] + g.entities)
+cl.draw_health_hud(surface, g.hud_font, plr)
 
 inGame = True
 #g.spawning_entities = False
@@ -128,7 +129,8 @@ g.shot_bullets = 0
 reloading = False
 g.allow_bullet = True
 pygame.time.set_timer(g.SPAWN_ENEMIES, 1000, loops=1)
-hud_font = pygame.font.Font(None, 16)
+
+pygame.time.set_timer(g.ENTITY_SHOOT, 1300, loops=0)
 
 while inGame:
     frame_time = min(clock.tick() / 1000.0, 0.25)
@@ -198,6 +200,11 @@ while inGame:
             
             else:
                 pause(True)  # lock mouse to window
+        
+        elif event.type == g.ENTITY_SHOOT:
+            for e in g.entities:
+                for p in g.players:
+                    e.shoot(p)
 
         elif event.type == g.END_EFLASH_EVENT:
             for e in g.entities:
@@ -207,10 +214,7 @@ while inGame:
             for p in g.players:
                 p.color = p.original_color
 
-        elif event.type == g.ENTITY_SHOOT:
-            for e in g.entities:
-                for p in g.players:
-                    e.shoot(p)
+
 
         elif event.type == g.RELOAD:
             g.shot_bullets = 0
@@ -290,7 +294,8 @@ while inGame:
     for o in g.bullets:
         o[0].draw(surface)
 
-    cl.draw_ammo_hud(surface, reloading, hud_font)
+    cl.draw_ammo_hud(surface, reloading, g.hud_font)
+    cl.draw_health_hud(surface, g.hud_font, plr)
 
     crosshair_rect.center = g.crosshair_pos
     pygame.draw.rect(surface, (255, 255, 255), crosshair_rect)
