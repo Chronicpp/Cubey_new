@@ -2,6 +2,8 @@ import pygame
 import cubey_globals as g
 from random import randint, uniform#, random
 from typing import override
+import cubey_file_manager as fm
+
 
 class Entity:
 
@@ -39,6 +41,7 @@ class Entity:
             bullet = Bullet(self.rect.centerx, self.rect.centery, (255, 255, 255), 3, g.players, 15, speed=600.0, )
 
             g.bullets.append((bullet, bullet_dir))
+
 
 
 class Player(Entity):
@@ -91,6 +94,7 @@ class Player(Entity):
         pass
 
 
+
 class Bullet(Entity):
     
     def __init__(self, x, y, color, sizex, targets, dmg, sizey=None, speed=600.0):
@@ -134,10 +138,68 @@ class Bullet(Entity):
     def on_hit_flash():
         pass
     
-    def should_remove(self):
+    def should_remove(self) -> bool:
         # remove bullet if it goes off-screen
         return (self.rect.right < 0 or self.rect.left > g.VIRTUAL_WIDTH or
                 self.rect.bottom < 0 or self.rect.top > g.VIRTUAL_HEIGHT or self.health <= 0)
+
+
+
+class TextInputBox():
+    
+    # constructor
+    def __init__(self, x: int, y: int, w: int, h: int, f: pygame.font.Font):
+        self.rect = pygame.rect.Rect(x, y, w, h)
+        self.font = f
+        self.text = ""
+        self.active = False
+
+    
+    def handle_txt_event(self, event: pygame.event.Event):
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            self.active = self.rect.collidepoint(event.pos)
+            
+            if self.active:
+                pygame.key.start_text_input()
+                pygame.key.set_text_input_rect(self.rect)
+
+            else:
+                pygame.key.stop_text_input()
+
+        if not self.active:
+            return None
+
+        elif event.type == pygame.TEXTINPUT:
+            self.text += event.text
+
+        elif event.type == pygame.KEYDOWN:
+
+            if event.key == pygame.K_BACKSPACE:
+                self.text = self.text[:-1]
+            
+            elif event.key == pygame.K_RETURN:
+                submit_txt = self.text
+                #self.text = ""  # clear input on submit
+                return submit_txt
+
+
+    def draw_text_box(self, surf, color, txt_color, padding):
+
+        pygame.draw.rect(surf, color, self.rect)
+
+        text_surf = self.font.render(self.text, True, txt_color)
+        max_width = self.rect.width - padding
+
+        if text_surf.get_width() > max_width:  # if the text exceeds the box size
+            clip_rect = pygame.Rect(text_surf.get_width() - max_width, 0, max_width, text_surf.get_height())
+            surf.blit(text_surf, (self.rect.x + padding, self.rect.y + (self.rect.height - text_surf.get_height()) // 2), clip_rect)
+        
+        else:
+            surf.blit(text_surf, (self.rect.x + padding, self.rect.y + (self.rect.height - text_surf.get_height()) // 2))
+
+        # if self.active():  # In the future, draw a cursor which shows the position
+        #     pass
 
 
 
@@ -194,7 +256,7 @@ def switch_weapon(type):
         g.reload_time = 750
 
     elif type == "rain":
-        g.weapon_acc = 4
+        g.weapon_acc = 3
         g.bullet_speed = 800.0
         g.mag_total = 15
         g.current_weapon = "rain"
@@ -212,8 +274,8 @@ def switch_weapon(type):
 
 def spawn_entity(e_type, avoids):
 
-    posx = float(randint(30, g.VIRTUAL_WIDTH - 30)) 
-    posy = float(randint(30, g.VIRTUAL_HEIGHT - 30)) 
+    posx = float(randint(50, g.VIRTUAL_WIDTH - 50)) 
+    posy = float(randint(50, g.VIRTUAL_HEIGHT - 50)) 
 
     spawn_rect = pygame.Rect(posx, posy, 1, 1).inflate(300, 300) # 100px buffer on all sides
 

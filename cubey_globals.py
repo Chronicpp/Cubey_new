@@ -1,4 +1,13 @@
 import pygame
+from platformdirs import PlatformDirs
+
+
+DIRS = PlatformDirs(appname="cubey", appauthor="chronic (Leo Xu)", ensure_exists=True)
+
+DB_PATH = DIRS.user_data_path / "cubey_data.db"
+CACHE_DIR = DIRS.user_cache_path
+LOG_DIR = DIRS.user_log_path
+
 
 pygame.mixer.init()
 pygame.mixer.set_num_channels(16)
@@ -14,7 +23,8 @@ accumulator = 0.0
 crosshair_pos = pygame.Vector2()
 pointer_locked = bool()
 
-move_keys = (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d)
+move_keys = set()
+move_keys = {pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d}
 
 entities = []
 players = []
@@ -33,13 +43,13 @@ flash_color = (255, 255, 255)
 
 ENTITY_SHOOT = pygame.event.custom_type()
 
-current_weapon = str()
-weapon_acc = int
-mag_total = int()
-bullet_speed = float()
-weapon_damage = int()
-reload_time = int()
-allow_bullet = bool()
+current_weapon = ""
+weapon_acc = 1
+mag_total = 1
+bullet_speed = 1.0
+weapon_damage = 1
+reload_time = 1
+allow_bullet = 1.0
 
 inGame = bool
 

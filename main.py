@@ -2,6 +2,7 @@ from py_compile import main
 import pygame
 import cubey_lib as cl
 import cubey_globals as g
+import cubey_file_manager as fm
 from random import uniform, randint#, random
 
 import os
@@ -24,6 +25,11 @@ def pause(l):
     # while l:
     #     pass
 
+
+fm.init_db()
+data = (fm.load_data())
+print(data)
+#fm.save_data("Han", 2000, 80, g.move_keys)
 
 
 # --Start--
@@ -50,11 +56,11 @@ cl.switch_weapon("rain")
 
 play_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6)
 play_button.centerx = g.VIRTUAL_WIDTH // 2
-play_button.centery = g.VIRTUAL_HEIGHT * 2 //3
+play_button.centery = g.VIRTUAL_HEIGHT * 3 // 4
 
 swap_gun_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6)
 swap_gun_button.centerx = g.VIRTUAL_WIDTH // 2
-swap_gun_button.centery = g.VIRTUAL_HEIGHT * 1 // 3
+swap_gun_button.centery = g.VIRTUAL_HEIGHT // 2
 
 surface.fill((0, 0, 0))
 
@@ -67,6 +73,10 @@ start_text_rect = start_txt.get_rect(center=play_button.center)
 gun_txt = font24.render("Primary gun: Rain", True, (225, 225, 225))
 gun_txt_rect = gun_txt.get_rect(center=swap_gun_button.center)
 
+name_txt_box = cl.TextInputBox(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6, font32)
+name_txt_box.rect.centerx = g.VIRTUAL_WIDTH // 2
+name_txt_box.rect.centery = g.VIRTUAL_HEIGHT // 4
+
 surface.blit(start_txt, start_text_rect)
 surface.blit(gun_txt, gun_txt_rect)
 
@@ -77,6 +87,7 @@ while not inGame:
     for event in pygame.event.get():
         
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and play_button.collidepoint(mouse_pos):
+            
             inGame = True
         
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and swap_gun_button.collidepoint(mouse_pos):
@@ -103,7 +114,13 @@ while not inGame:
             pygame.quit()
             raise SystemExit
 
+        if name_txt_box.handle_txt_event(event):
+            fm.save_data(name_txt_box.text, data.get("high_score"), data.get("kills"), data.get("keybinds_set"))
+            data = fm.load_data()
+            print(data)
+
     #pygame.draw.rect(surface, (70, 70, 80), play_button)
+    name_txt_box.draw_text_box(surface, (70, 70, 80), (255, 255, 255), 10)
     pygame.display.flip()
 
 
@@ -276,9 +293,13 @@ while inGame:
         for i in range(len(g.entities) - 1, -1, -1):
             if g.entities[i].health <= 0:
                 del g.entities[i]
+                fm.save_data(data.get("username"), data.get("high_score"), data.get("kills") + 1, data.get("keybinds_set"))
+                data = fm.load_data()
+                #print(data)
 
     if plr.health <= 0:
         inGame = False
+        print(data)
         print("You died.")
     
     # elif g.spawning_entities == False:
