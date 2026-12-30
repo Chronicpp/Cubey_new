@@ -173,7 +173,7 @@ while not inGame:
 # crosshair
 g.crosshair_pos = pygame.Vector2(g.VIRTUAL_WIDTH // 2.0, g.VIRTUAL_HEIGHT // 2.0)  # set virtual pointer to center of screen
 pause(True)  # lock mouse to window
-crosshair_rect = pygame.FRect(0, 0, 3, 3)  # crosshair
+crosshair_rect = pygame.FRect(0, 0, 5, 5)  # crosshair
 
 #entities
 plr = cl.Player(100, 100, 100, (0, 255, 0), 50)
@@ -253,6 +253,9 @@ while inGame:
                             g.ln_shoot_sfx.play()
                         elif g.current_weapon == "rain":
                             g.rain_shoot_sfx.play()
+
+                    else:
+                        g.allow_bullet = False
 
                 elif event.button == pygame.BUTTON_RIGHT and reloading == False and not g.allow_bullet and g.current_weapon == "lightning":
 
@@ -363,7 +366,12 @@ while inGame:
     cl.draw_health_hud(surface, g.hud_font, plr)
 
     crosshair_rect.center = g.crosshair_pos
-    pygame.draw.rect(surface, (255, 255, 255), crosshair_rect)
+    if g.allow_bullet:
+        pygame.draw.rect(surface, (100, 255, 100), crosshair_rect)
+    else:
+        pygame.draw.rect(surface, (255, 20, 20), crosshair_rect)
+
+    pygame.draw.rect(surface, (0, 0, 0), crosshair_rect, width=1)
     
     #print(crosshair_pos, crosshair_rect.x, crosshair_rect.y)
     

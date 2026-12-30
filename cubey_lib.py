@@ -356,7 +356,7 @@ def switch_difficulty(surface, font, difficulty, button):
 
     if difficulty == "easy":
         
-        g.spawn_time = 3800
+        g.spawn_time = 4200
         g.entity_damage = 8
         g.difficulty = "easy"
         g.entity_acc = 7
