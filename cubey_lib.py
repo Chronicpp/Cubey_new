@@ -148,11 +148,12 @@ class Bullet(Entity):
 class TextInputBox():
     
     # constructor
-    def __init__(self, x: int, y: int, w: int, h: int, f: pygame.font.Font):
+    def __init__(self, x: int, y: int, w: int, h: int, f: pygame.font.Font, default_font=pygame.font.SysFont(None, 16, italic=True)):
         self.rect = pygame.rect.Rect(x, y, w, h)
         self.font = f
         self.text = ""
         self.active = False
+        self.default_font = default_font
 
     
     def handle_txt_event(self, event: pygame.event.Event):
@@ -180,15 +181,23 @@ class TextInputBox():
             
             elif event.key == pygame.K_RETURN:
                 submit_txt = self.text
-                #self.text = ""  # clear input on submit
+                
+                self.text = ""  # clear input on submit
+                self.active = False
+
                 return submit_txt
 
 
-    def draw_text_box(self, surf, color, txt_color, padding):
+    def draw_text_box(self, surf, color, txt_color, padding, default="Enter text here"):
 
         pygame.draw.rect(surf, color, self.rect)
 
-        text_surf = self.font.render(self.text, True, txt_color)
+        if not self.active and not self.text:
+            text_surf = self.default_font.render(default, True, txt_color)
+
+        else:
+            text_surf = self.font.render(self.text, True, txt_color)
+        
         max_width = self.rect.width - padding
 
         if text_surf.get_width() > max_width:  # if the text exceeds the box size

@@ -26,11 +26,6 @@ def pause(l):
     #     pass
 
 
-fm.init_db()
-data = (fm.load_data())
-print(data)
-#fm.save_data("Han", 2000, 80, g.move_keys)
-
 
 # --Start--
 
@@ -41,6 +36,11 @@ pygame.display.set_caption("cubey")
 clock = pygame.time.Clock()
 font32 = pygame.font.SysFont(None, 52)
 font24 = pygame.font.SysFont(None, 24)
+
+fm.init_db()
+data = (fm.load_data())
+print(data)
+#fm.save_data("Han", 2000, 80, g.move_keys)
 
 
 #menu
@@ -149,10 +149,11 @@ while not inGame:
             pygame.quit()
             raise SystemExit
 
-        if name_txt_box.handle_txt_event(event):
-            fm.save_data(name_txt_box.text, data.get("high_score"), data.get("kills"))
+        username = name_txt_box.handle_txt_event(event)
+        if username:
+            fm.save_data(username, data.get("high_score"), data.get("kills"))
             data = fm.load_data()
-            print(data)
+            #print(data)
 
     
     pygame.draw.rect(surface, (70, 70, 80), play_button)
@@ -164,7 +165,7 @@ while not inGame:
     surface.blit(difficulty_txt, difficulty_txt_rect)
 
     #pygame.draw.rect(surface, (70, 70, 80), play_button)
-    name_txt_box.draw_text_box(surface, (70, 70, 80), (255, 255, 255), 10)
+    name_txt_box.draw_text_box(surface, (70, 70, 80), (255, 255, 255), 10, default="Your name here")
     pygame.display.flip()
 
 
@@ -192,6 +193,8 @@ g.allow_bullet = True
 pygame.time.set_timer(g.SPAWN_ENEMIES, 1000, loops=1)
 
 pygame.time.set_timer(g.ENTITY_SHOOT, 1300, loops=0)
+
+score = 0
 
 while inGame:
     frame_time = min(clock.tick() / 1000.0, 0.25)
@@ -340,13 +343,14 @@ while inGame:
         for i in range(len(g.entities) - 1, -1, -1):
             if g.entities[i].health <= 0:
                 del g.entities[i]
-                fm.save_data(data.get("username"), data.get("high_score"), data.get("kills") + 1)
+                score += 1
+                fm.save_data(data.get("username"), max(score, data.get("high_score", 0)), data.get("kills") + 1)
                 data = fm.load_data()
                 #print(data)
 
     if plr.health <= 0:
         inGame = False
-        print(data)
+        #print(data)
         print("You died.")
     
     # elif g.spawning_entities == False:
@@ -366,10 +370,12 @@ while inGame:
     cl.draw_health_hud(surface, g.hud_font, plr)
 
     crosshair_rect.center = g.crosshair_pos
+    
     if g.allow_bullet:
         pygame.draw.rect(surface, (100, 255, 100), crosshair_rect)
     else:
         pygame.draw.rect(surface, (255, 20, 20), crosshair_rect)
+
 
     pygame.draw.rect(surface, (0, 0, 0), crosshair_rect, width=1)
     
@@ -377,4 +383,5 @@ while inGame:
     
     pygame.display.flip()
 
+print(data)
 pygame.quit()
