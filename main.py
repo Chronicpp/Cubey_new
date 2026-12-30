@@ -53,32 +53,46 @@ inGame = False
 cl.switch_weapon("rain")
 #print(g.current_weapon)
 #print(g.weapon_acc, g.bullet_speed, g.mag_total, g.current_weapon)
-
-play_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6)
-play_button.centerx = g.VIRTUAL_WIDTH // 2
-play_button.centery = g.VIRTUAL_HEIGHT * 3 // 4
-
-swap_gun_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6)
-swap_gun_button.centerx = g.VIRTUAL_WIDTH // 2
-swap_gun_button.centery = g.VIRTUAL_HEIGHT // 2
-
 surface.fill((0, 0, 0))
 
-pygame.draw.rect(surface, (70, 70, 80), play_button)
-pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
+play_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7)
+play_button.centerx = g.VIRTUAL_WIDTH // 2
+play_button.centery = g.VIRTUAL_HEIGHT * 4 // 5
 
 start_txt = font32.render("Start", True, (225, 225, 225))
 start_text_rect = start_txt.get_rect(center=play_button.center)
 
+
+swap_gun_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7)
+swap_gun_button.centerx = g.VIRTUAL_WIDTH // 2
+swap_gun_button.centery = g.VIRTUAL_HEIGHT * 3 // 5
+
 gun_txt = font24.render("Primary gun: Rain", True, (225, 225, 225))
 gun_txt_rect = gun_txt.get_rect(center=swap_gun_button.center)
 
-name_txt_box = cl.TextInputBox(0, 0, g.VIRTUAL_WIDTH // 5, g.VIRTUAL_HEIGHT // 6, font32)
+
+name_txt_box = cl.TextInputBox(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7, font32)
 name_txt_box.rect.centerx = g.VIRTUAL_WIDTH // 2
-name_txt_box.rect.centery = g.VIRTUAL_HEIGHT // 4
+name_txt_box.rect.centery = g.VIRTUAL_HEIGHT * 2 // 5
+
+switch_difficulty_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7)
+switch_difficulty_button.centerx = g.VIRTUAL_WIDTH // 2
+switch_difficulty_button.centery = g.VIRTUAL_HEIGHT * 1 // 5
+
+difficulty_txt = font24.render("Difficulty: Medium", True, (255, 255, 0))
+difficulty_txt_rect = difficulty_txt.get_rect(center=switch_difficulty_button.center)
+surface.blit(difficulty_txt, difficulty_txt_rect)
+
+cl.switch_difficulty(surface, font24, "medium", switch_difficulty_button)
+
+
+pygame.draw.rect(surface, (70, 70, 80), play_button)
+pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
 
 surface.blit(start_txt, start_text_rect)
 surface.blit(gun_txt, gun_txt_rect)
+
+
 
 while not inGame:
     
@@ -86,38 +100,68 @@ while not inGame:
 
     for event in pygame.event.get():
         
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and play_button.collidepoint(mouse_pos):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             
-            inGame = True
+            if play_button.collidepoint(mouse_pos):
+            
+                inGame = True
+
         
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and swap_gun_button.collidepoint(mouse_pos):
+            elif swap_gun_button.collidepoint(mouse_pos):            
+                
+                if g.current_weapon == "rain":
+                    cl.switch_weapon("lightning")
+                    gun_txt = font24.render("Primary gun: Lightning", True, (225, 225, 225))
+
+                elif g.current_weapon == "lightning":
+                    cl.switch_weapon("rain")
+                    gun_txt = font24.render("Primary gun: Rain", True, (225, 225, 225))
+
+                surface.fill((0, 0, 0))
+
+                gun_txt_rect = gun_txt.get_rect(center=swap_gun_button.center)
+
+                pygame.draw.rect(surface, (70, 70, 80), play_button)
+                pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
+
+                surface.blit(start_txt, start_text_rect)
+                surface.blit(gun_txt, gun_txt_rect)
+
             
-            if g.current_weapon == "rain":
-                cl.switch_weapon("lightning")
-                gun_txt = font24.render("Primary gun: Lightning", True, (225, 225, 225))
+            elif switch_difficulty_button.collidepoint(mouse_pos):
 
-            elif g.current_weapon == "lightning":
-                cl.switch_weapon("rain")
-                gun_txt = font24.render("Primary gun: Rain", True, (225, 225, 225))
+                print("Detected click on switch difficulty button")
+                
+                if g.difficulty == "easy":
+                    cl.switch_difficulty(surface, font24, "medium", switch_difficulty_button)
+                    difficulty_txt = font24.render("Difficulty: Medium", True, (255, 255, 0))
 
-            surface.fill((0, 0, 0))
+                elif g.difficulty == "medium":
+                    cl.switch_difficulty(surface, font24, "hard", switch_difficulty_button)
+                    difficulty_txt = font24.render("Difficulty: Hard", True, (255, 0, 0))
 
-            gun_txt_rect = gun_txt.get_rect(center=swap_gun_button.center)
+                else:
+                    cl.switch_difficulty(surface, font24, "easy", switch_difficulty_button)
+                    difficulty_txt = font24.render("Difficulty: Easy", True, (0, 255, 0))
 
-            pygame.draw.rect(surface, (70, 70, 80), play_button)
-            pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
-
-            surface.blit(start_txt, start_text_rect)
-            surface.blit(gun_txt, gun_txt_rect)
         
         elif event.type == pygame.QUIT:
             pygame.quit()
             raise SystemExit
 
         if name_txt_box.handle_txt_event(event):
-            fm.save_data(name_txt_box.text, data.get("high_score"), data.get("kills"), data.get("keybinds_set"))
+            fm.save_data(name_txt_box.text, data.get("high_score"), data.get("kills"))
             data = fm.load_data()
             print(data)
+
+    
+    pygame.draw.rect(surface, (70, 70, 80), play_button)
+    pygame.draw.rect(surface, (70, 70, 80), swap_gun_button)
+    pygame.draw.rect(surface, (70, 70, 80), switch_difficulty_button)
+
+    surface.blit(start_txt, start_text_rect)
+    surface.blit(gun_txt, gun_txt_rect)
+    surface.blit(difficulty_txt, difficulty_txt_rect)
 
     #pygame.draw.rect(surface, (70, 70, 80), play_button)
     name_txt_box.draw_text_box(surface, (70, 70, 80), (255, 255, 255), 10)
@@ -293,7 +337,7 @@ while inGame:
         for i in range(len(g.entities) - 1, -1, -1):
             if g.entities[i].health <= 0:
                 del g.entities[i]
-                fm.save_data(data.get("username"), data.get("high_score"), data.get("kills") + 1, data.get("keybinds_set"))
+                fm.save_data(data.get("username"), data.get("high_score"), data.get("kills") + 1)
                 data = fm.load_data()
                 #print(data)
 

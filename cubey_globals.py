@@ -38,6 +38,10 @@ shot_bullets = int
 SPAWN_ENEMIES = pygame.event.custom_type()
 spawn_time = 2300
 
+entity_damage = 15
+
+entity_acc = 5
+
 END_EFLASH_EVENT = pygame.event.custom_type()
 flash_color = (255, 255, 255)
 
@@ -65,3 +69,5 @@ rain_shoot_sfx = pygame.mixer.Sound("assets/rain_shot.wav")
 ln_reload_sfx = pygame.mixer.Sound("assets/ln_reload.wav")
 rain_reload_sfx = pygame.mixer.Sound("assets/rain_reload.wav")
 gun_cock_sfx = pygame.mixer.Sound("assets/gun_cock.wav") # make a new sound later
+
+difficulty = ""

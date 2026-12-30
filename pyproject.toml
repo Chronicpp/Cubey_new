@@ -5,6 +5,7 @@ requires-python = ">=3.9"
 dependencies = [
     "platformdirs>=4.4.0",
     "pygame-ce>=2.5.6",
+    "sqlite-utils>=3.38",
 ]
 
 [dependency-groups]

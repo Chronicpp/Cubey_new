@@ -32,7 +32,7 @@ class Entity:
 
         if dir.length():
         
-            spread_angle = uniform(-5, 5)
+            spread_angle = uniform(-(g.entity_acc), g.entity_acc)
 
             dir.normalize_ip()
 
@@ -121,7 +121,7 @@ class Bullet(Entity):
                 self.targets[idx].health -= g.weapon_damage
             
             else: # entity hits player
-                self.targets[idx].health -= 15
+                self.targets[idx].health -= g.entity_damage
             
             self.health = 0
 
@@ -350,3 +350,27 @@ def draw_health_hud(surface, font, plr):
     
     surface.blit(bg_surface, bg_rect)
     surface.blit(text_surface, text_rect)
+
+
+def switch_difficulty(surface, font, difficulty, button):
+
+    if difficulty == "easy":
+        
+        g.spawn_time = 3500
+        g.entity_damage = 10
+        g.difficulty = "easy"
+        g.entity_acc = 7
+
+    elif difficulty == "medium":
+        
+        g.spawn_time = 2300
+        g.entity_damage = 15
+        g.difficulty = "medium"
+        g.entity_acc = 5
+
+    else:
+        
+        g.spawn_time = 1500
+        g.entity_damage = 20
+        g.difficulty = "hard"
+        g.entity_acc = 3
