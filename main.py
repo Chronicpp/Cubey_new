@@ -268,7 +268,7 @@ class Menu():
         self.surface = surface
         self.data = data
         self.inGame = False
-        self.font32 = pygame.font.SysFont(None, 52)
+        self.font52 = pygame.font.SysFont(None, 52) # i changed this for clarity cuz actual fontsize is 52
         self.font24 = pygame.font.SysFont(None, 24)
         # current_weapon = "rain"
         # weapon_acc = 25
@@ -285,7 +285,7 @@ class Menu():
         self.play_button.centerx = g.VIRTUAL_WIDTH // 2
         self.play_button.centery = g.VIRTUAL_HEIGHT * 4 // 5
 
-        self.start_txt = self.font32.render("Start", True, (225, 225, 225))
+        self.start_txt = self.font52.render("Start", True, (225, 225, 225))
         self.start_text_rect = self.start_txt.get_rect(center=self.play_button.center)
 
 
@@ -297,7 +297,7 @@ class Menu():
         self.gun_txt_rect = self.gun_txt.get_rect(center=self.swap_gun_button.center)
 
 
-        self.name_txt_box = cl.TextInputBox(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7, self.font32)
+        self.name_txt_box = cl.TextInputBox(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7, self.font52)
         self.name_txt_box.rect.centerx = g.VIRTUAL_WIDTH // 2
         self.name_txt_box.rect.centery = g.VIRTUAL_HEIGHT * 2 // 5
 
@@ -337,6 +337,9 @@ class Menu():
                 
                 if self.play_button.collidepoint(mouse_pos):
                 
+                    name = self.name_txt_box.text.strip()
+                    if name:
+                        fm.save_data(name, self.data.get("high_score"), self.data.get("kills"))
                     self.inGame = True
 
                 elif self.swap_gun_button.collidepoint(mouse_pos):            
@@ -397,6 +400,7 @@ class Menu():
         self.surface.blit(self.difficulty_txt, self.difficulty_txt_rect)
 
         #pygame.draw.rect(surface, (70, 70, 80), play_button)
+        self.name_txt_box.update()
         self.name_txt_box.draw_text_box(self.surface, (70, 70, 80), (255, 255, 255), 10, default="Your name here")
         pygame.display.flip()        
 

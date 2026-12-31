@@ -148,67 +148,100 @@ class Bullet(Entity):
 class TextInputBox():
     
     # constructor
-    def __init__(self, x: int, y: int, w: int, h: int, f: pygame.font.Font, default_font=pygame.font.SysFont(None, 16, italic=True)):
+    def __init__(self, x: int, y: int, w: int, h: int, f: pygame.font.Font, default_font=pygame.font.SysFont(None, 52, italic=True)):
         self.rect = pygame.rect.Rect(x, y, w, h)
         self.font = f
         self.text = ""
         self.active = False
         self.default_font = default_font
+        self.cursor_visible = True
+        self.last_typed = 0
+        self.BLINK_DELAY = 0
+        self.BLINK_INTERVAL = 500
+
+    #cursor blinking mechanic
+    def update(self):
+        if not self.active:
+            self.cursor_visible = False
+            return
+
+        now = pygame.time.get_ticks()
+        time_since_typed = now - self.last_typed
+
+        if time_since_typed < self.BLINK_DELAY:
+            # Stay solid while typing and during the initial pause
+            self.cursor_visible = True
+        else:
+            # Start blinking after the delay has passed
+            blink_time = time_since_typed - self.BLINK_DELAY
+            self.cursor_visible = (blink_time // self.BLINK_INTERVAL) % 2 == 0
 
     
     def handle_txt_event(self, event: pygame.event.Event):
 
-        if event.type == pygame.MOUSEBUTTONDOWN:
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1: #only left clicking can select
             self.active = self.rect.collidepoint(event.pos)
             
             if self.active:
                 pygame.key.start_text_input()
                 pygame.key.set_text_input_rect(self.rect)
-
+                self.last_typed = pygame.time.get_ticks()
+                self.cursor_visible = True
+                pygame.key.set_repeat(400, 40)
             else:
                 pygame.key.stop_text_input()
+                pygame.key.set_repeat()
 
         if not self.active:
             return None
 
         elif event.type == pygame.TEXTINPUT:
-            self.text += event.text
+            self.text = (self.text + event.text)[:16]
+            self.last_typed = pygame.time.get_ticks()
 
         elif event.type == pygame.KEYDOWN:
 
             if event.key == pygame.K_BACKSPACE:
                 self.text = self.text[:-1]
+                self.last_typed = pygame.time.get_ticks()
             
             elif event.key == pygame.K_RETURN:
-                submit_txt = self.text
-                
-                self.text = ""  # clear input on submit
+                self.text = self.text.strip()
                 self.active = False
+                #self.text = ""  # clear input on submit | this line makes it so that it looks like you didnt put the username there imo but u can keep if u want
+                pygame.key.set_repeat()
+                pygame.key.stop_text_input() 
+                return self.text
 
-                return submit_txt
 
-
-    def draw_text_box(self, surf, color, txt_color, padding, default="Enter text here"):
+    def draw_text_box(self, surf, color, txt_color, padding, default="Enter name here"):
 
         pygame.draw.rect(surf, color, self.rect)
 
         if not self.active and not self.text:
-            text_surf = self.default_font.render(default, True, txt_color)
+            text_surf = self.default_font.render(default, True, (150,150,160))
 
         else:
             text_surf = self.font.render(self.text, True, txt_color)
         
-        max_width = self.rect.width - padding
+        max_width = self.rect.width - padding * 2
+        text_x = self.rect.x + padding
+        text_y = self.rect.y + (self.rect.height - text_surf.get_height()) // 2
 
         if text_surf.get_width() > max_width:  # if the text exceeds the box size
             clip_rect = pygame.Rect(text_surf.get_width() - max_width, 0, max_width, text_surf.get_height())
-            surf.blit(text_surf, (self.rect.x + padding, self.rect.y + (self.rect.height - text_surf.get_height()) // 2), clip_rect)
+            surf.blit(text_surf, (text_x, text_y), clip_rect)
+            cursor_x = text_x + max_width + 2
         
         else:
-            surf.blit(text_surf, (self.rect.x + padding, self.rect.y + (self.rect.height - text_surf.get_height()) // 2))
-
-        # if self.active():  # In the future, draw a cursor which shows the position
-        #     pass
+            text_x = self.rect.centerx - text_surf.get_width() // 2
+            surf.blit(text_surf, (text_x, text_y))
+            cursor_x = text_x + text_surf.get_width() + 2
+    
+        if self.active and self.cursor_visible:
+            pygame.draw.line(surf, txt_color, (cursor_x, text_y), (cursor_x, text_y + text_surf.get_height()), 2)
+        
+        #cursor drawn yay
 
 
 
