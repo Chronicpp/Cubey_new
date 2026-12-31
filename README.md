@@ -18,3 +18,13 @@ Cubey aims to eventually become a "better" video game than some AAA titles, desp
 **GAME DESCRIPTION**
 
 Cubey is a minimal 2D top-down shooter game, which has a low skill floor but a high skill ceiling. The gameplay should feel similar to other competitive shooters such as Counter-Strike, VALORANT, etc. while being 2D.
+
+
+**LIMITATIONS**
+
+Cubey runs on Python.
+
+
+**CONTRIBUTION**
+
+Contributions are welcome! 
