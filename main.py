@@ -329,7 +329,7 @@ while inGame:
     # render--first drawn, lower layer
     surface.fill((30, 30, 30))
 
-    cl.draw_aim_line(surface, plr)  # drawn first, so everything else stays on top of it
+    #cl.draw_aim_line(surface, plr)  # drawn first, so everything else stays on top of it
     
     plr.draw(surface)
 
