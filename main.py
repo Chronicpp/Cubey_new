@@ -24,7 +24,55 @@ def set_pointer_lock(l):
 
     # while l:
     #     pass
+class Settings():
+    def __init__(self,surface):
+        self.surface = surface
+        self.font = pygame.font.SysFont(None,40)
+        self.clock = pygame.time.Clock()
+        self.open = True
+        x = g.VIRTUAL_WIDTH // 2 - 200
+        self.aim_button = pygame.Rect(x, 350, 400, 90)
+        self.volume_button = pygame.Rect(x, 480, 400, 90)
+        self.back_button = pygame.Rect(x, 700, 400, 90)
 
+    def run(self):
+        while self.open:
+            self.handle_events()
+            self.render()
+            self.clock.tick(60)
+
+    def handle_events(self):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit
+
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                self.open = False
+
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if self.aim_button.collidepoint(event.pos):
+                    g.show_aim_line = not g.show_aim_line
+
+                elif self.volume_button.collidepoint(event.pos):
+                    g.volume = (g.volume + 25) % 125
+                    for sfx in g.all_sfx:
+                        sfx.set_volume(g.volume / 100)
+
+                elif self.back_button.collidepoint(event.pos):
+                    self.open = False
+
+    def draw_button(self, rect, text):
+        pygame.draw.rect(self.surface, (70, 70, 80), rect)
+        text_surf = self.font.render(text, True, (225, 225, 225))
+        self.surface.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+    def render(self):
+        self.surface.fill((5, 5, 8))
+        self.draw_button(self.aim_button, f"Aim line: {'On' if g.show_aim_line else 'Off'}")
+        self.draw_button(self.volume_button, f"Volume: {g.volume}%")
+        self.draw_button(self.back_button, "Back")
+        pygame.display.flip()
 
 class Game():
     
@@ -64,6 +112,7 @@ class Game():
         pygame.time.set_timer(g.ENTITY_SHOOT, 1300, loops=0)
 
         self.score = 0
+        self.bloom = 0
         self.data = data
 
 
@@ -73,6 +122,7 @@ class Game():
             
             frame_time = min(clock.tick() / 1000.0, 0.25)
             g.accumulator += frame_time
+            self.bloom = max(0, self.bloom - 40 * frame_time)
             self.handle_events()
             self.physics()
             self.render()
@@ -119,7 +169,9 @@ class Game():
                             dir = pygame.Vector2(g.crosshair_pos - self.plr.rect.center)
                             
                             if dir.length(): # if the crosshair is exactly in the center of the player, no dir so don't fire
-                                spread_angle = uniform(-g.weapon_acc, g.weapon_acc)
+                                spread = g.weapon_acc + self.bloom * 0.3
+                                spread_angle = uniform(-spread, spread)
+                                self.bloom = min(self.bloom + 6, 24)
                                 
                                 dir.normalize_ip() # normalize in place
                                 
@@ -185,7 +237,8 @@ class Game():
         # render--first drawn, lower layer
         self.surface.fill((30, 30, 30))
 
-        #cl.draw_aim_line(surface, plr)  # drawn first, so everything else stays on top of it
+        if g.show_aim_line:
+            cl.draw_aim_line(self.surface, self.plr)  # drawn first, so everything else stays on top of it
         
         self.plr.draw(self.surface)
 
@@ -232,15 +285,22 @@ class Game():
         cl.draw_ammo_hud(self.surface, self.reloading, g.hud_font)
         cl.draw_health_hud(self.surface, g.hud_font, self.plr)
 
-        self.crosshair_rect.center = g.crosshair_pos
-        
-        if g.allow_bullet:
-            pygame.draw.rect(self.surface, (100, 255, 100), self.crosshair_rect)
-        else:
-            pygame.draw.rect(self.surface, (255, 20, 20), self.crosshair_rect)
+        color = (100, 255, 100) if g.allow_bullet else (255, 20, 20)
 
+        x, y = round(g.crosshair_pos.x), round(g.crosshair_pos.y)
+        gap = 4 + round(self.bloom)
+        length = 8
+        bars = (
+            pygame.Rect(x + gap, y, length, 1),
+            pygame.Rect(x - gap - length + 1, y, length, 1),
+            pygame.Rect(x, y + gap, 1, length),
+            pygame.Rect(x, y - gap - length + 1, 1, length),
+        )
 
-        pygame.draw.rect(self.surface, (0, 0, 0), self.crosshair_rect, width=1)
+        for bar in bars:
+            pygame.draw.rect(self.surface, (0, 0, 0), bar.inflate(2, 2))
+        for bar in bars:
+            pygame.draw.rect(self.surface, color, bar)
         
         #print(crosshair_pos, crosshair_rect.x, crosshair_rect.y)
         
@@ -281,18 +341,10 @@ class Game():
     def pause(self):
         
         set_pointer_lock(False)
-
-        paused = True
-        
-        while paused:
-            
-            for event in pygame.event.get():
-
-                if event.type == pygame.KEYDOWN:
-
-                    if event.key == pygame.K_ESCAPE:
-
-                        paused = False
+        # paused = True
+        Settings(self.surface).run()
+        set_pointer_lock(True)
+        # paused = False
 
 
 class Menu():
@@ -305,6 +357,8 @@ class Menu():
         self.font_big = pygame.font.SysFont(None, 128, bold=True)
         self.font24 = pygame.font.SysFont(None, 24)
         self.clock = pygame.time.Clock()
+        self.settings_button = pygame.Rect(g.VIRTUAL_WIDTH - 230, 30, 200, 70)
+        self.settings_txt = self.font24.render("Settings", True, (225, 225, 225))
         # current_weapon = "rain"
         # weapon_acc = 25
         # shot_bullets = 0
@@ -382,6 +436,9 @@ class Menu():
                     if name:
                         fm.save_data(name, self.data.get("high_score"), self.data.get("kills"))
                     self.inGame = True
+                
+                elif self.settings_button.collidepoint(mouse_pos):
+                    Settings(self.surface).run()
 
                 elif self.swap_gun_button.collidepoint(mouse_pos):            
                     
@@ -448,6 +505,8 @@ class Menu():
         #pygame.draw.rect(surface, (70, 70, 80), play_button)
         # self.name_txt_box.update()
         self.name_txt_box.draw_text_box(self.surface, (70, 70, 80), (255, 255, 255), 10, default="Your name here")
+        pygame.draw.rect(self.surface, (70, 70, 80), self.settings_button)
+        self.surface.blit(self.settings_txt, self.settings_txt.get_rect(center=self.settings_button.center))
         pygame.display.flip()        
 
 

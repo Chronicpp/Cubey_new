@@ -72,3 +72,7 @@ rain_reload_sfx = pygame.mixer.Sound("assets/rain_reload.wav")
 gun_cock_sfx = pygame.mixer.Sound("assets/gun_cock.wav") # make a new sound later
 
 difficulty = ""
+
+show_aim_line = False
+volume = 100
+all_sfx = [ln_shoot_sfx, rain_shoot_sfx, ln_reload_sfx, rain_reload_sfx, gun_cock_sfx]
