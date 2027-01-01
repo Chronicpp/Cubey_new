@@ -106,7 +106,7 @@ class Bullet(Entity):
 
     def upd_bullet(self, dir, dt):
         # move bullet in the specified direction
-        if self.rect.collidelist(g.roofs) != -1:
+        if self.rect.collidelist(g.obstacles) != -1:
             self.health = 0
             return
         
@@ -287,15 +287,19 @@ def switch_weapon(type):
         g.mag_total = 1
         g.current_weapon = "lightning"
         g.weapon_damage = 100
-        g.reload_time = 750
+        g.reload_time = 710
+        g.weapon_recoil = 32
+        g.weapon_recovery = 21
 
     elif type == "rain":
-        g.weapon_acc = 3
+        g.weapon_acc = 2
         g.bullet_speed = 800.0
         g.mag_total = 15
         g.current_weapon = "rain"
         g.weapon_damage = 38
         g.reload_time = 1600
+        g.weapon_recoil = 8
+        g.weapon_recovery = 37
 
     # elif type == "wind":
     #     g.weapon_acc = 20
@@ -401,7 +405,7 @@ def switch_difficulty(surface, font, difficulty, button):
 
     if difficulty == "easy":
         
-        g.spawn_time = 4200
+        g.spawn_time = 4500
         g.entity_damage = 8
         g.difficulty = "easy"
         g.entity_acc = 7

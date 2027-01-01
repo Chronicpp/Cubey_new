@@ -29,7 +29,7 @@ move_keys = {pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d}
 entities = []
 players = []
 bullets = []
-roofs = []
+obstacles = []
 
 #spawning_entities = bool()
 
@@ -55,6 +55,9 @@ bullet_speed = 1.0
 weapon_damage = 1
 reload_time = 1
 allow_bullet = 1.0
+reloading = False
+weapon_recoil = 1
+weapon_recovery = 1
 
 inGame = bool
 
@@ -66,6 +69,7 @@ pygame.mixer.set_reserved(1)
 ln_shoot_sfx = pygame.mixer.Sound("assets/lightning_shot.wav")
 rain_shoot_sfx = pygame.mixer.Sound("assets/rain_shot.wav")
 
+gun_empty_sfx = pygame.mixer.Sound("assets/empty.wav")
 
 ln_reload_sfx = pygame.mixer.Sound("assets/ln_reload.wav")
 rain_reload_sfx = pygame.mixer.Sound("assets/rain_reload.wav")
@@ -75,4 +79,6 @@ difficulty = ""
 
 show_aim_line = False
 volume = 100
-all_sfx = [ln_shoot_sfx, rain_shoot_sfx, ln_reload_sfx, rain_reload_sfx, gun_cock_sfx]
+all_sfx = [ln_shoot_sfx, rain_shoot_sfx, ln_reload_sfx, rain_reload_sfx, gun_cock_sfx, gun_empty_sfx]
+
+crosshair_length = 3
