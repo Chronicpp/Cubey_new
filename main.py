@@ -13,7 +13,7 @@ def get_path(relative_path: str) -> str:
     return os.path.join(base_path, relative_path)
 
 
-def pause(l):
+def set_pointer_lock(l):
     pygame.event.set_grab(l)
     pygame.mouse.set_visible(not l)
 
@@ -32,7 +32,7 @@ class Game():
         self.surface = surface
         self.clock = clock
         g.crosshair_pos = pygame.Vector2(g.VIRTUAL_WIDTH // 2.0, g.VIRTUAL_HEIGHT // 2.0)  # set virtual pointer to center of screen
-        pause(True)  # lock mouse to window
+        set_pointer_lock(True)  # lock mouse to window
         self.crosshair_rect = pygame.FRect(0, 0, 5, 5)  # crosshair
 
         #entities
@@ -74,7 +74,8 @@ class Game():
             if event.type == pygame.KEYDOWN:
                 
                 if event.key == pygame.K_ESCAPE:
-                    pause(False)  # unlock mouse from window   
+                    #set_pointer_lock(False)  # unlock mouse from window   
+                    self.pause()
                 
                 elif event.key == pygame.K_r and self.reloading == False and g.shot_bullets > 0:
                     pygame.time.set_timer(g.RELOAD, g.reload_time, loops=1)
@@ -134,7 +135,7 @@ class Game():
                         g.gun_cock_sfx.play()
                 
                 else:
-                    pause(True)  # lock mouse to window
+                    set_pointer_lock(True)  # lock mouse to window
             
             elif event.type == g.ENTITY_SHOOT:
                 for e in g.entities:
@@ -258,8 +259,24 @@ class Game():
         g.players.clear()
         g.entities.clear()
         g.bullets.clear()
-        pause(False)
+        set_pointer_lock(False)
         del self
+
+    def pause(self):
+        
+        set_pointer_lock(False)
+
+        paused = True
+        
+        while paused:
+            
+            for event in pygame.event.get():
+
+                if event.type == pygame.KEYDOWN:
+
+                    if event.key == pygame.K_ESCAPE:
+
+                        paused = False
 
 
 class Menu():
@@ -269,6 +286,7 @@ class Menu():
         self.data = data
         self.inGame = False
         self.font52 = pygame.font.SysFont(None, 52) # i changed this for clarity cuz actual fontsize is 52
+        self.font_big = pygame.font.SysFont(None, 128, bold=True)
         self.font24 = pygame.font.SysFont(None, 24)
         # current_weapon = "rain"
         # weapon_acc = 25
@@ -283,7 +301,7 @@ class Menu():
 
         self.play_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7)
         self.play_button.centerx = g.VIRTUAL_WIDTH // 2
-        self.play_button.centery = g.VIRTUAL_HEIGHT * 4 // 5
+        self.play_button.centery = g.VIRTUAL_HEIGHT * 5 // 6
 
         self.start_txt = self.font52.render("Start", True, (225, 225, 225))
         self.start_text_rect = self.start_txt.get_rect(center=self.play_button.center)
@@ -291,7 +309,7 @@ class Menu():
 
         self.swap_gun_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7)
         self.swap_gun_button.centerx = g.VIRTUAL_WIDTH // 2
-        self.swap_gun_button.centery = g.VIRTUAL_HEIGHT * 3 // 5
+        self.swap_gun_button.centery = g.VIRTUAL_HEIGHT * 2 // 3
 
         self.gun_txt = self.font24.render("Primary gun: Rain", True, (225, 225, 225))
         self.gun_txt_rect = self.gun_txt.get_rect(center=self.swap_gun_button.center)
@@ -299,15 +317,21 @@ class Menu():
 
         self.name_txt_box = cl.TextInputBox(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7, self.font52)
         self.name_txt_box.rect.centerx = g.VIRTUAL_WIDTH // 2
-        self.name_txt_box.rect.centery = g.VIRTUAL_HEIGHT * 2 // 5
+        self.name_txt_box.rect.centery = g.VIRTUAL_HEIGHT // 2
 
         self.switch_difficulty_button = pygame.Rect(0, 0, g.VIRTUAL_WIDTH // 6, g.VIRTUAL_HEIGHT // 7)
         self.switch_difficulty_button.centerx = g.VIRTUAL_WIDTH // 2
-        self.switch_difficulty_button.centery = g.VIRTUAL_HEIGHT * 1 // 5
+        self.switch_difficulty_button.centery = g.VIRTUAL_HEIGHT * 1 // 3
 
         self.difficulty_txt = self.font24.render("Difficulty: Medium", True, (255, 255, 0))
         self.difficulty_txt_rect = self.difficulty_txt.get_rect(center=self.switch_difficulty_button.center)
         self.surface.blit(self.difficulty_txt, self.difficulty_txt_rect)
+
+        self.title = self.font_big.render("cubey", True, (255, 255, 255))
+        self.surface.blit(self.title, (g.VIRTUAL_WIDTH // 2 - self.title.get_width() // 2, g.VIRTUAL_HEIGHT * 1 // 7 - self.title.get_height() // 2))
+
+        self.stats = self.font24.render(f"{self.data}", True, (170, 170, 170))
+        self.surface.blit(self.stats, (30, 30))
 
         cl.switch_difficulty(self.surface, self.font24, "medium", self.switch_difficulty_button)
 
@@ -387,10 +411,13 @@ class Menu():
             if username:
                 fm.save_data(username, self.data.get("high_score"), self.data.get("kills"))
                 self.data = fm.load_data()
-                print(self.data)
+                
+                #print(self.data)
 
 
     def render(self):
+        self.surface.fill((5, 5, 8))
+        
         pygame.draw.rect(self.surface, (70, 70, 80), self.play_button)
         pygame.draw.rect(self.surface, (70, 70, 80), self.swap_gun_button)
         pygame.draw.rect(self.surface, (70, 70, 80), self.switch_difficulty_button)
@@ -398,9 +425,11 @@ class Menu():
         self.surface.blit(self.start_txt, self.start_text_rect)
         self.surface.blit(self.gun_txt, self.gun_txt_rect)
         self.surface.blit(self.difficulty_txt, self.difficulty_txt_rect)
+        self.surface.blit(self.title, (g.VIRTUAL_WIDTH // 2 - self.title.get_width() // 2, g.VIRTUAL_HEIGHT * 1 // 7 - self.title.get_height() // 2))
+        self.surface.blit(self.stats, (30, 30))
 
         #pygame.draw.rect(surface, (70, 70, 80), play_button)
-        self.name_txt_box.update()
+        # self.name_txt_box.update()
         self.name_txt_box.draw_text_box(self.surface, (70, 70, 80), (255, 255, 255), 10, default="Your name here")
         pygame.display.flip()        
 
@@ -423,7 +452,7 @@ print(data)
 #menu
 while True:
     
-    pause(False)
+    set_pointer_lock(False)
     data = (fm.load_data())
     inGame = False
     Menu(surface, data).menu_loop()
