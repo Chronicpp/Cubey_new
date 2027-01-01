@@ -167,24 +167,6 @@ class TextInputBox():
     #cursor blinking mechanic
     # I deactivated this because it was responsible for half of the program's CPU usage. Will try to optimize
 
-    # def update(self):
-        
-    #     if not self.active:
-    #         self.cursor_visible = False
-    #         return
-
-    #     now = pygame.time.get_ticks()
-    #     time_since_typed = now - self.last_typed
-
-    #     if time_since_typed < self.BLINK_DELAY:
-    #         # Stay solid while typing and during the initial pause
-    #         self.cursor_visible = True
-        
-    #     else:
-    #         # Start blinking after the delay has passed
-    #         blink_time = time_since_typed - self.BLINK_DELAY
-    #         self.cursor_visible = (blink_time // self.BLINK_INTERVAL) % 2 == 0
-
     
     def handle_txt_event(self, event: pygame.event.Event):
 
@@ -247,9 +229,9 @@ class TextInputBox():
             surf.blit(text_surf, (text_x, text_y))
             cursor_x = text_x + text_surf.get_width() + 2
     
-        # if self.active and self.cursor_visible:
-        #     pygame.draw.line(surf, txt_color, (cursor_x, text_y), (cursor_x, text_y + text_surf.get_height()), 2)
-        
+        blinking = (pygame.time.get_ticks() - self.last_typed) // self.BLINK_INTERVAL % 2 == 0
+        if self.active and blinking:
+            pygame.draw.line(surf, txt_color, (cursor_x, text_y), (cursor_x, text_y + text_surf.get_height()), 2)
         #cursor drawn yay
 
 

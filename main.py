@@ -304,6 +304,7 @@ class Menu():
         self.font52 = pygame.font.SysFont(None, 52) # i changed this for clarity cuz actual fontsize is 52
         self.font_big = pygame.font.SysFont(None, 128, bold=True)
         self.font24 = pygame.font.SysFont(None, 24)
+        self.clock = pygame.time.Clock()
         # current_weapon = "rain"
         # weapon_acc = 25
         # shot_bullets = 0
@@ -362,9 +363,9 @@ class Menu():
     def menu_loop(self):
         
         while not self.inGame:
-            
             self.handle_event()
             self.render()
+            self.clock.tick(60)
 
 
     def handle_event(self):
