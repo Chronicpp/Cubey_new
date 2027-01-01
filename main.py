@@ -29,18 +29,28 @@ def set_pointer_lock(l):
 class Game():
     
     def __init__(self, surface, data, clock, inGame):
+        
         self.surface = surface
         self.clock = clock
         g.crosshair_pos = pygame.Vector2(g.VIRTUAL_WIDTH // 2.0, g.VIRTUAL_HEIGHT // 2.0)  # set virtual pointer to center of screen
         set_pointer_lock(True)  # lock mouse to window
         self.crosshair_rect = pygame.FRect(0, 0, 5, 5)  # crosshair
 
-        #entities
+        #player
         self.plr = cl.Player(100, 100, 100, (0, 255, 0), 50)
         g.players.append(self.plr)
+
+        #obstacles
+        obstacle_init = pygame.rect.Rect(0, 0, 70, 70)
+        obstacle_init.centerx = (g.VIRTUAL_WIDTH // 2)
+        obstacle_init.centery = (g.VIRTUAL_HEIGHT // 2)
+        g.roofs.append(obstacle_init)
+
         # enemy_one = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3, g.VIRTUAL_HEIGHT // 2, 89, (255, 0, 0), 80)
         # enemy_two = cl.Entity(g.VIRTUAL_WIDTH * 2 // 3 + 80, g.VIRTUAL_HEIGHT // 3, 59, (255, 0, 255), 60)
         # enemy_three = cl.Entity(g.VIRTUAL_WIDTH * 1 // 3, g.VIRTUAL_HEIGHT * 2 // 3, 119, (255, 255, 0), 100)
+        
+        #entities
         cl.spawn_entity(randint(0,2), [self.plr] + g.entities)
         cl.draw_health_hud(surface, g.hud_font, self.plr)
 
@@ -60,6 +70,7 @@ class Game():
     def run_loop(self):
         
         while self.inGame:
+            
             frame_time = min(clock.tick() / 1000.0, 0.25)
             g.accumulator += frame_time
             self.handle_events()
@@ -73,11 +84,7 @@ class Game():
         
             if event.type == pygame.KEYDOWN:
                 
-                if event.key == pygame.K_ESCAPE:
-                    #set_pointer_lock(False)  # unlock mouse from window   
-                    self.pause()
-                
-                elif event.key == pygame.K_r and self.reloading == False and g.shot_bullets > 0:
+                if event.key == pygame.K_r and self.reloading == False and g.shot_bullets > 0:
                     pygame.time.set_timer(g.RELOAD, g.reload_time, loops=1)
                     g.allow_bullet = False
                     self.reloading = True
@@ -86,7 +93,11 @@ class Game():
                         g.reload_audio_channel.play(g.ln_reload_sfx)
                     elif g.current_weapon == "rain":
                         g.reload_audio_channel.play(g.rain_reload_sfx)
-                    
+                                
+                elif event.key == pygame.K_ESCAPE:
+                    #set_pointer_lock(False)  # unlock mouse from window   
+                    self.pause()    
+
             elif event.type == pygame.MOUSEMOTION:
 
                 g.crosshair_pos[0] += event.rel[0]
@@ -214,6 +225,10 @@ class Game():
         for o in g.bullets:
             o[0].draw(self.surface)
 
+        for ob in g.roofs:
+            #ob.draw(self.surface)
+            pygame.draw.rect(self.surface, (200, 200, 200), ob)
+
         cl.draw_ammo_hud(self.surface, self.reloading, g.hud_font)
         cl.draw_health_hud(self.surface, g.hud_font, self.plr)
 
@@ -261,6 +276,7 @@ class Game():
         g.bullets.clear()
         set_pointer_lock(False)
         del self
+
 
     def pause(self):
         

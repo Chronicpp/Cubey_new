@@ -29,6 +29,7 @@ move_keys = {pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d}
 entities = []
 players = []
 bullets = []
+roofs = []
 
 #spawning_entities = bool()
 

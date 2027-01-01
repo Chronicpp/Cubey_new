@@ -103,8 +103,13 @@ class Bullet(Entity):
         self.targets = targets
         self.dmg = dmg
 
+
     def upd_bullet(self, dir, dt):
         # move bullet in the specified direction
+        if self.rect.collidelist(g.roofs) != -1:
+            self.health = 0
+            return
+        
         if self.health <= 0:
             return
         
@@ -115,7 +120,7 @@ class Bullet(Entity):
 
         if idx != -1:
             #print("Detected hit")
-            self.targets[idx].on_hit_flash(g.flash_color, 100) # maybe change to idx.rect
+            self.targets[idx].on_hit_flash(g.flash_color, 100) 
             
             if type(self.targets[idx]) is not Player: # player hits entity
                 self.targets[idx].health -= g.weapon_damage
@@ -257,8 +262,9 @@ class TextInputBox():
 
 
 def update_physics(entity, dx, dy, dt, w, h): # free-function to update the physics for entities
+    
     old_x, old_y = entity.rect.x, entity.rect.y
-
+    
     # move entity
     entity.rect.x += dx * entity.speed * dt
     entity.rect.y += dy * entity.speed * dt
@@ -323,7 +329,7 @@ def spawn_entity(e_type, avoids):
     posx = float(randint(50, g.VIRTUAL_WIDTH - 50)) 
     posy = float(randint(50, g.VIRTUAL_HEIGHT - 50)) 
 
-    spawn_rect = pygame.Rect(posx, posy, 1, 1).inflate(300, 300) # 100px buffer on all sides
+    spawn_rect = pygame.Rect(posx, posy, 1, 1).inflate(300, 300) # buffer
 
     if spawn_rect.collidelist([a.rect for a in avoids]) != -1:
         pygame.time.set_timer(g.SPAWN_ENEMIES, 10, loops=1)
