@@ -21,11 +21,24 @@ def m002_remove_keybinds(db):
 @migration()
 def m003_remove_keybinds_retry(db):
     # drop= is the column which needs to be deleted
-    db["player_profile"].transform(drop={"keybinds"})
+    if "keybinds" in db["player_profile"].columns_dict:
+        db["player_profile"].transform(drop={"keybinds"})
 
 @migration()
 def m004_remove_keybinds_retry_2(db):
     if "items" in db.table_names():
         db["items"].drop()
 
-    db["player_profile"].transform(drop={"keybinds_json"})
+    if "keybinds_json" in db["player_profile"].columns_dict:
+        db["player_profile"].transform(drop={"keybinds_json"})
+
+@migration()
+def m005_add_settings_table(db):
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS "settings" (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            volume INTEGER DEFAULT 100,
+            aim_line BOOLEAN DEFAULT 0,
+            crosshair_length INTEGER DEFAULT 4
+        );
+    """)

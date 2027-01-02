@@ -338,10 +338,12 @@ def spawn_entity(e_type, avoids):
 def draw_aim_line(surface, plr):
     """Draw a line from the player's center to the crosshair, indicating the aiming.
     Change the color of the line if the magazine is empty."""
-    if g.shot_bullets >= g.mag_total:  # mag is empty, need to reload
-        color = (255, 20, 20) # red
-    else:
+    
+    if g.allow_bullet:
         color = (110, 110, 110)
+
+    else:
+        color = (255, 20, 20) # red
 
     pygame.draw.line(surface, color, plr.rect.center, g.crosshair_pos, width=2)
 

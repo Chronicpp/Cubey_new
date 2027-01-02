@@ -62,6 +62,7 @@ class Settings():
 
             
             if event.type == pygame.QUIT:
+                fm.save_settings(g.volume, g.show_aim_line, g.crosshair_length)
                 pygame.quit()
                 raise SystemExit
 
@@ -71,6 +72,7 @@ class Settings():
 
 
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                fm.save_settings(g.volume, g.show_aim_line, g.crosshair_length)
                 self.open = False
 
 
@@ -90,12 +92,14 @@ class Settings():
                 elif self.back_button.collidepoint(event.pos):
                     # self.crosshair_length = int(self.crosshair_length_field.text) if self.crosshair_length_field.text.isdigit() else g.crosshair_length
                     # g.crosshair_length = self.crosshair_length
+                    fm.save_settings(g.volume, g.show_aim_line, g.crosshair_length)
                     self.open = False
 
                 # return to menu
                 elif self.menu_button.collidepoint(event.pos):
                     # self.crosshair_length = int(self.crosshair_length_field.text) if self.crosshair_length_field.text.isdigit() else g.crosshair_length
                     # g.crosshair_length = self.crosshair_length
+                    fm.save_settings(g.volume, g.show_aim_line, g.crosshair_length)
                     self.open = False
                     g.players.clear()
                     g.entities.clear()
@@ -322,8 +326,8 @@ class Game():
                 if g.entities[i].health <= 0:
                     del g.entities[i]
                     self.score += 1
-                    fm.save_data(self.data.get("username"), max(self.score, self.data.get("high_score", 0)), self.data.get("kills") + 1)
-                    self.data = fm.load_data()
+                    fm.save_plr_data(self.data.get("username"), max(self.score, self.data.get("high_score", 0)), self.data.get("kills") + 1)
+                    self.data = fm.load_plr_data()
                     #print(data)
 
         if self.plr.health <= 0:
@@ -512,7 +516,7 @@ class Menu():
                 
                     name = self.name_txt_box.text.strip()
                     if name:
-                        fm.save_data(name, self.data.get("high_score"), self.data.get("kills"))
+                        fm.save_plr_data(name, self.data.get("high_score"), self.data.get("kills"))
                     g.inGame = True
                 
                 elif self.settings_button.collidepoint(mouse_pos):
@@ -564,8 +568,8 @@ class Menu():
 
             username = self.name_txt_box.handle_txt_event(event)
             if username:
-                fm.save_data(username, self.data.get("high_score"), self.data.get("kills"))
-                self.data = fm.load_data()
+                fm.save_plr_data(username, self.data.get("high_score"), self.data.get("kills"))
+                self.data = fm.load_plr_data()
                 self.stats = self.font24.render(f"{self.data}", True, (170, 170, 170))
                 
                 #print(self.data)
@@ -603,19 +607,23 @@ pygame.display.set_caption("cubey")
 clock = pygame.time.Clock()
 
 fm.init_db()
-data = (fm.load_data())
-print(data)
+data = (fm.load_plr_data())
+#print(data)
+settings = fm.load_settings()
+g.volume = settings.get("volume", 100)
+g.show_aim_line = settings.get("aim_line", False)
+g.crosshair_length = settings.get("crosshair_length", 4)
 
 
 #menu
 while True:
     
     set_pointer_lock(False)
-    data = (fm.load_data())
+    data = (fm.load_plr_data())
     g.inGame = False
     Menu(surface, data).menu_loop()
     
     #pause(True)
-    data = (fm.load_data())
+    data = (fm.load_plr_data())
     g.inGame = True
     Game(surface, data, clock).run_loop()
