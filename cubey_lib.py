@@ -7,6 +7,8 @@ import cubey_file_manager as fm
 
 class Entity:
 
+    __slots__ = ('rect', 'health', 'color', 'original_color')  # restrict attributes to save memory
+
     # constructor
     def __init__(self, x: float, y: float, health, color, sizex: float, sizey=None):
         #self.x = float(x) # precise physics pos 
@@ -96,6 +98,8 @@ class Player(Entity):
 
 
 class Bullet(Entity):
+
+    __slots__ = ('speed', 'targets', 'dmg')
     
     def __init__(self, x, y, color, sizex, targets, dmg, sizey=None, speed=600.0):
         super().__init__(x, y, 1, color, sizex, sizey)  # bullets have 1 health
@@ -187,21 +191,27 @@ class TextInputBox():
             return None
 
         elif event.type == pygame.TEXTINPUT:
+            
             self.text = (self.text + event.text)[:16]
             self.last_typed = pygame.time.get_ticks()
 
         elif event.type == pygame.KEYDOWN:
 
             if event.key == pygame.K_BACKSPACE:
+                
                 self.text = self.text[:-1]
                 self.last_typed = pygame.time.get_ticks()
             
             elif event.key == pygame.K_RETURN:
+                
                 self.text = self.text.strip()
                 self.active = False
                 #self.text = ""  # clear input on submit | this line makes it so that it looks like you didnt put the username there imo but u can keep if u want
                 pygame.key.set_repeat()
                 pygame.key.stop_text_input() 
+
+                g.popups.append(TextPopUp(f"Username set to: {self.text}", self.font, (255, 255, 255), 2000, (g.VIRTUAL_WIDTH // 2, g.VIRTUAL_HEIGHT - 50)))
+
                 return self.text
 
 
@@ -235,6 +245,33 @@ class TextInputBox():
         #cursor drawn yay
 
 
+class TextPopUp:
+    
+    __slots__ = ("image", "rect", "duration", "start_time")
+
+    def __init__(self, text, font, color, duration, pos):
+        # render text surface once at init
+
+        self.image = font.render(text, True, color)
+        self.rect = self.image.get_rect()
+        self.rect.center = pos
+        self.duration = duration
+        self.start_time = pygame.time.get_ticks()
+
+
+    def draw(self, surface):
+        
+        elapsed = pygame.time.get_ticks() - self.start_time
+        
+        if elapsed >= self.duration:
+            return False  # signal that this popup is dead
+
+        alpha = max(0, 255 - int((elapsed / self.duration) * 255))
+        self.image.set_alpha(alpha)
+        surface.blit(self.image, self.rect)
+        
+        return True  # still active
+
 
 # class Weapon:
 #     def __init__(self, a, s, m):W
@@ -244,21 +281,23 @@ class TextInputBox():
 
 
 def update_physics(entity, dx, dy, dt, w, h): # free-function to update the physics for entities
+
+    entity_rect = entity.rect
     
-    old_x, old_y = entity.rect.x, entity.rect.y
+    old_x, old_y = entity_rect.x, entity_rect.y
     
     # move entity
-    entity.rect.x += dx * entity.speed * dt
-    entity.rect.y += dy * entity.speed * dt
+    entity_rect.x += dx * entity.speed * dt
+    entity_rect.y += dy * entity.speed * dt
 
     # clamp to screen bounds
-    entity.rect.x = max(0, min(entity.rect.x, w - entity.rect.width))
-    entity.rect.y = max(0, min(entity.rect.y, h - entity.rect.height))
+    entity_rect.x = max(0, min(entity_rect.x, w - entity_rect.width))
+    entity_rect.y = max(0, min(entity_rect.y, h - entity_rect.height))
 
     #entity.rect.x = round(entity.rect.x) # round the positions to avoid subpixel rendering issues
     #entity.rect.y = round(entity.rect.y)
 
-    return entity.rect.x - old_x, entity.rect.y - old_y  # return the delta movement of the entity
+    return entity_rect.x - old_x, entity_rect.y - old_y  # return the delta movement of the entity
 
 # def kill_entity(entity):
 #     del entity

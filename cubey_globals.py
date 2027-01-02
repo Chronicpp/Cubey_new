@@ -31,6 +31,8 @@ players = []
 bullets = []
 obstacles = []
 
+popups = []
+
 #spawning_entities = bool()
 
 RELOAD = pygame.event.custom_type()

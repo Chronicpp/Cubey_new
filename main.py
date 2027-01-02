@@ -56,27 +56,29 @@ class Settings():
         
         for event in pygame.event.get():
 
+            event_type = event.type
+            
             crosshair_length = self.crosshair_length_field.handle_txt_event(event)
             if crosshair_length and crosshair_length.isdigit() and int(crosshair_length) > 0:
                 g.crosshair_length = int(crosshair_length)
 
             
-            if event.type == pygame.QUIT:
+            if event_type == pygame.QUIT:
                 fm.save_settings(g.volume, g.show_aim_line, g.crosshair_length)
                 pygame.quit()
                 raise SystemExit
 
 
-            elif event.type == g.SPAWN_ENEMIES:
+            elif event_type == g.SPAWN_ENEMIES:
                 pygame.time.set_timer(g.SPAWN_ENEMIES, g.spawn_time, loops=1)
 
 
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            elif event_type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 fm.save_settings(g.volume, g.show_aim_line, g.crosshair_length)
                 self.open = False
 
 
-            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            elif event_type == pygame.MOUSEBUTTONDOWN and event.button == 1:
 
                 #aim line
                 if self.aim_button.collidepoint(event.pos):
@@ -108,7 +110,7 @@ class Settings():
                     #print("Returning to menu")
 
 
-            elif event.type == g.RELOAD:
+            elif event_type == g.RELOAD:
                 g.shot_bullets = 0
                 g.reloading = False
 
@@ -195,8 +197,10 @@ class Game():
     def handle_events(self):
         
         for event in pygame.event.get():
-        
-            if event.type == pygame.KEYDOWN:
+
+            event_type = event.type
+            
+            if event_type == pygame.KEYDOWN:
                 
                 if event.key == pygame.K_r and self.reloading == False and g.shot_bullets > 0:
                     pygame.time.set_timer(g.RELOAD, g.reload_time, loops=1)
@@ -213,7 +217,7 @@ class Game():
                     self.pause()    
 
             
-            elif event.type == pygame.MOUSEMOTION:
+            elif event_type == pygame.MOUSEMOTION:
 
                 g.crosshair_pos[0] += event.rel[0]
                 g.crosshair_pos[1] += event.rel[1]
@@ -221,7 +225,7 @@ class Game():
                 # crosshair_pos[0] = max(0, min(crosshair_pos[0], VIRTUAL_WIDTH))
                 # crosshair_pos[1] = max(0, min(crosshair_pos[1], VIRTUAL_HEIGHT))
             
-            elif event.type == pygame.MOUSEBUTTONDOWN:
+            elif event_type == pygame.MOUSEBUTTONDOWN:
                 
                 if g.pointer_locked:      
                     
@@ -271,12 +275,12 @@ class Game():
                 else:
                     set_pointer_lock(True)  # lock mouse to window
             
-            elif event.type == g.ENTITY_SHOOT:
+            elif event_type == g.ENTITY_SHOOT:
                 for e in g.entities:
                     for p in g.players:
                         e.shoot(p)
 
-            elif event.type == g.END_EFLASH_EVENT:
+            elif event_type == g.END_EFLASH_EVENT:
                 for e in g.entities:
                     if e.health <= 0:
                         continue  # Skip dead entities
@@ -286,20 +290,20 @@ class Game():
                     p.color = p.original_color
 
 
-            elif event.type == g.RELOAD:
+            elif event_type == g.RELOAD:
                 g.shot_bullets = 0
                 self.reloading = False
 
                 if g.current_weapon != "lightning":
                     g.allow_bullet = True
 
-            elif event.type == g.SPAWN_ENEMIES:
+            elif event_type == g.SPAWN_ENEMIES:
                 cl.spawn_entity(randint(0,2), [self.plr] + g.entities)
                 #g.spawning_entities = False
                 continue
                 #print("PLAYER_ADVANCED event caught")
             
-            elif event.type == pygame.QUIT:
+            elif event_type == pygame.QUIT:
                 pygame.quit()
                 raise SystemExit
         
@@ -576,24 +580,29 @@ class Menu():
 
 
     def render(self):
-        
-        self.surface.fill((5, 5, 8))
-        
-        pygame.draw.rect(self.surface, (70, 70, 80), self.play_button)
-        pygame.draw.rect(self.surface, (70, 70, 80), self.swap_gun_button)
-        pygame.draw.rect(self.surface, (70, 70, 80), self.switch_difficulty_button)
 
-        self.surface.blit(self.start_txt, self.start_text_rect)
-        self.surface.blit(self.gun_txt, self.gun_txt_rect)
-        self.surface.blit(self.difficulty_txt, self.difficulty_txt_rect)
-        self.surface.blit(self.title, (g.VIRTUAL_WIDTH // 2 - self.title.get_width() // 2, g.VIRTUAL_HEIGHT * 1 // 7 - self.title.get_height() // 2))
-        self.surface.blit(self.stats, (30, 30))
+        surface = self.surface
+        
+        surface.fill((5, 5, 8))
+        
+        pygame.draw.rect(surface, (70, 70, 80), self.play_button)
+        pygame.draw.rect(surface, (70, 70, 80), self.swap_gun_button)
+        pygame.draw.rect(surface, (70, 70, 80), self.switch_difficulty_button)
+
+        surface.blit(self.start_txt, self.start_text_rect)
+        surface.blit(self.gun_txt, self.gun_txt_rect)
+        surface.blit(self.difficulty_txt, self.difficulty_txt_rect)
+        surface.blit(self.title, (g.VIRTUAL_WIDTH // 2 - self.title.get_width() // 2, g.VIRTUAL_HEIGHT * 1 // 7 - self.title.get_height() // 2))
+        surface.blit(self.stats, (30, 30))
 
         #pygame.draw.rect(surface, (70, 70, 80), play_button)
         # self.name_txt_box.update()
-        self.name_txt_box.draw_text_box(self.surface, (70, 70, 80), (255, 255, 255), 10, default="Your name here")
-        pygame.draw.rect(self.surface, (70, 70, 80), self.settings_button)
-        self.surface.blit(self.settings_txt, self.settings_txt.get_rect(center=self.settings_button.center))
+        self.name_txt_box.draw_text_box(surface, (70, 70, 80), (255, 255, 255), 10, default="Your name here")
+        pygame.draw.rect(surface, (70, 70, 80), self.settings_button)
+        surface.blit(self.settings_txt, self.settings_txt.get_rect(center=self.settings_button.center))
+
+        g.popups = [p for p in g.popups if p.draw(surface)]
+
         pygame.display.flip()        
 
 
@@ -606,13 +615,21 @@ surface = pygame.display.set_mode((g.VIRTUAL_WIDTH, g.VIRTUAL_HEIGHT), pygame.RE
 pygame.display.set_caption("cubey")
 clock = pygame.time.Clock()
 
+# player data
 fm.init_db()
 data = (fm.load_plr_data())
 #print(data)
+
+# settings
 settings = fm.load_settings()
-g.volume = settings.get("volume", 100)
-g.show_aim_line = settings.get("aim_line", False)
-g.crosshair_length = settings.get("crosshair_length", 4)
+
+g.volume = settings.get("volume", 100) # volume
+for sfx in g.all_sfx:
+    sfx.set_volume(g.volume / 100)
+
+g.show_aim_line = settings.get("aim_line", False)  # aim line
+
+g.crosshair_length = settings.get("crosshair_length", 4)  # crosshair length
 
 
 #menu
